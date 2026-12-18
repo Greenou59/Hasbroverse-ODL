@@ -1,0 +1,1210 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chronologie Ultime : Transformers & G.I. Joe — Tracker Numéro par Numéro</title>
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Polices Google Fonts : Rajdhani (titres) + Space Grotesk + Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Rajdhani:wght@600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Rajdhani', 'Space Grotesk', 'sans-serif'],
+                        grotesk: ['"Space Grotesk"', 'sans-serif'],
+                    },
+                    colors: {
+                        archive: {
+                            bg: '#06080f',
+                            surface: '#0d1322',
+                            elevated: '#131c31',
+                            border: '#1f2d4d',
+                        },
+                        cyber: {
+                            cyan: '#06b6d4',
+                            blue: '#3b82f6',
+                            violet: '#a855f7',
+                        },
+                        joe: {
+                            red: '#ef4444',
+                            gold: '#f59e0b',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Fond texturé style Archive Collector / Cybertron */
+        body {
+            background-color: #06080f;
+            background-image:
+                radial-gradient(ellipse 75% 45% at 12% 0%, rgba(6, 182, 212, 0.14), transparent 55%),
+                radial-gradient(ellipse 65% 45% at 90% 5%, rgba(168, 85, 247, 0.12), transparent 55%),
+                radial-gradient(ellipse 60% 40% at 50% 100%, rgba(239, 68, 68, 0.08), transparent 60%),
+                linear-gradient(rgba(31, 45, 77, 0.22) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(31, 45, 77, 0.22) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 100% 100%, 42px 42px, 42px 42px;
+            background-attachment: fixed;
+        }
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #06080f; }
+        ::-webkit-scrollbar-thumb { background: #1f2d4d; border-radius: 99px; }
+        ::-webkit-scrollbar-thumb:hover { background: #06b6d4; }
+
+        /* Case à cocher custom lumineuse */
+        .issue-check:checked {
+            background-color: #06b6d4;
+            border-color: #06b6d4;
+            background-image: url("data:image/svg+xml,%3csvg viewBox='0 0 16 16' fill='%2306080f' xmlns='http://www.w3.org/2000/svg'%3e%3cpath d='M12.207 4.793a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0l-2-2a1 1 0 011.414-1.414L6.5 9.086l4.293-4.293a1 1 0 011.414 0z'/%3e%3c/svg%3e");
+            box-shadow: 0 0 10px rgba(6, 182, 212, 0.45);
+        }
+
+        /* Animation modales */
+        @keyframes modalIn {
+            from { opacity: 0; transform: scale(0.96) translateY(8px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .modal-panel { animation: modalIn 0.2s cubic-bezier(0.16, 1, 0.3, 1); }
+
+        /* Transition douce des cartes */
+        .series-card { transition: border-color 0.2s ease, box-shadow 0.2s ease; }
+    </style>
+</head>
+<body class="text-slate-100 min-h-screen flex flex-col antialiased selection:bg-cyber-cyan selection:text-slate-950">
+
+    <!-- ══════════════════════════════════════════════════════════════════ -->
+    <!-- 1. EN-TÊTE HÉROÏQUE & PROGRESSION GLOBALE                         -->
+    <!-- ══════════════════════════════════════════════════════════════════ -->
+    <header class="relative overflow-hidden border-b border-archive-border/80">
+        <div class="h-1 w-full bg-gradient-to-r from-cyber-cyan via-cyber-violet to-joe-red"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-7 pb-6">
+            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
+                <!-- Titre & Badge Sync -->
+                <div class="max-w-3xl">
+                    <div class="flex flex-wrap items-center gap-2 mb-3">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-archive-surface border border-cyber-cyan/30 text-[11px] font-semibold tracking-widest uppercase text-cyber-cyan">
+                            <span class="w-1.5 h-1.5 rounded-full bg-cyber-cyan animate-pulse"></span>
+                            Tracker Numéro par Numéro • 1982–2026+
+                        </span>
+                        <span id="cloudStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-archive-surface border border-archive-border text-[11px] font-medium text-slate-400">
+                            <span id="cloudStatusDot" class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+                            <span id="cloudStatusText">Connexion Cloud...</span>
+                        </span>
+                    </div>
+                    <h1 class="font-display text-3xl sm:text-5xl font-bold tracking-tight text-white leading-[1.05]">
+                        Chronologie Ultime :
+                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyber-cyan via-sky-300 to-cyber-violet">Transformers</span>
+                        <span class="text-slate-500 font-light mx-1">&amp;</span>
+                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-joe-gold via-amber-300 to-joe-red">G.I. Joe</span>
+                    </h1>
+                    <p class="mt-2.5 text-sm text-slate-300/90 max-w-2xl">
+                        Dépliez chaque série ou arc pour cocher vos comics <strong class="text-white">numéro par numéro</strong>. Votre avancement est sauvegardé automatiquement dans le Cloud.
+                    </p>
+                </div>
+
+                <!-- Actions Principales -->
+                <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+                    <button id="btnOpenAdd" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-cyber-cyan to-sky-500 hover:from-cyan-300 hover:to-sky-400 text-slate-950 font-semibold text-sm shadow-lg shadow-cyan-500/20 transition cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                        Ajouter une série / un arc
+                    </button>
+                    <button id="btnOpenShare" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-archive-elevated hover:bg-slate-800 border border-cyber-violet/40 hover:border-cyber-violet text-white font-semibold text-sm transition cursor-pointer">
+                        <svg class="w-4 h-4 text-cyber-violet" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+                        Partager &amp; Sauvegarder
+                    </button>
+                </div>
+            </div>
+
+            <!-- Statistiques & Barre de Progression Globale -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-6">
+                <div class="bg-archive-surface/90 border border-archive-border rounded-xl p-3.5 flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-lg bg-cyber-cyan/10 border border-cyber-cyan/25 flex items-center justify-center text-cyber-cyan shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+                    </div>
+                    <div>
+                        <p class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Séries / Arcs</p>
+                        <p id="statSeries" class="font-display text-2xl font-bold text-white leading-none mt-0.5">0</p>
+                    </div>
+                </div>
+                <div class="bg-archive-surface/90 border border-archive-border rounded-xl p-3.5 flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-lg bg-cyber-violet/10 border border-cyber-violet/25 flex items-center justify-center text-cyber-violet shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    </div>
+                    <div>
+                        <p class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Numéros Lus</p>
+                        <p id="statIssuesRead" class="font-display text-2xl font-bold text-white leading-none mt-0.5">0 / 0</p>
+                    </div>
+                </div>
+                <div class="bg-archive-surface/90 border border-archive-border rounded-xl p-3.5 flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-lg bg-joe-gold/10 border border-joe-gold/25 flex items-center justify-center text-joe-gold shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>
+                    </div>
+                    <div>
+                        <p class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Séries Terminées</p>
+                        <p id="statCompleted" class="font-display text-2xl font-bold text-white leading-none mt-0.5">0</p>
+                    </div>
+                </div>
+                <div class="bg-archive-surface/90 border border-archive-border rounded-xl p-3.5 flex flex-col justify-center">
+                    <div class="flex items-center justify-between text-[10px] uppercase tracking-wider font-semibold mb-1.5">
+                        <span class="text-slate-400">Progression Globale</span>
+                        <span id="statPercent" class="text-cyber-cyan font-display text-sm font-bold">0%</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-archive-bg rounded-full overflow-hidden border border-archive-border">
+                        <div id="globalProgressBar" class="h-full rounded-full bg-gradient-to-r from-cyber-cyan via-cyber-violet to-joe-gold transition-all duration-500 ease-out" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ══════════════════════════════════════════════════════════════════ -->
+    <!-- 2. BARRE DE FILTRES & RECHERCHE STICKY                             -->
+    <!-- ══════════════════════════════════════════════════════════════════ -->
+    <nav class="sticky top-0 z-30 bg-archive-bg/92 backdrop-blur-xl border-b border-archive-border shadow-xl">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+            <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+                <!-- Pilules Univers -->
+                <div class="flex items-center gap-1.5 overflow-x-auto pb-1 xl:pb-0" id="universePills">
+                    <button data-universe="Tous" class="u-pill shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold border transition cursor-pointer">Tous</button>
+                    <button data-universe="Transformers" class="u-pill shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold border transition cursor-pointer">Transformers</button>
+                    <button data-universe="G.I. Joe / Action Force" class="u-pill shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold border transition cursor-pointer">G.I. Joe / Action Force</button>
+                    <button data-universe="Crossovers" class="u-pill shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold border transition cursor-pointer">Crossovers / Hasbroverse</button>
+                </div>
+
+                <!-- Recherche & Sélecteurs -->
+                <div class="flex flex-wrap sm:flex-nowrap items-center gap-2">
+                    <div class="relative flex-1 sm:w-52 lg:w-64">
+                        <svg class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                        <input id="searchInput" type="text" placeholder="Rechercher série, éditeur, #..." class="w-full bg-archive-surface border border-archive-border rounded-lg pl-8 pr-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyber-cyan transition">
+                    </div>
+
+                    <select id="filterEra" class="bg-archive-surface border border-archive-border rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-cyber-cyan cursor-pointer">
+                        <option value="Toutes">Toutes les ères</option>
+                        <option value="Battle Action Force (1983+)">Battle Action Force (1983+)</option>
+                        <option value="Marvel US & UK (1982-1994)">Marvel US &amp; UK (1982-1994)</option>
+                        <option value="Devil's Due (2001-2008)">Devil's Due (2001-2008)</option>
+                        <option value="Dreamwave (2002-2004)">Dreamwave (2002-2004)</option>
+                        <option value="IDW 2005-2018 & Hasbroverse">IDW 2005-2018 &amp; Hasbroverse</option>
+                        <option value="IDW Reboot (2019-2022)">IDW Reboot (2019-2022)</option>
+                        <option value="Skybound / Energon Universe (2023-2026+)">Skybound / Energon (2023-2026+)</option>
+                    </select>
+
+                    <select id="filterStatus" class="bg-archive-surface border border-archive-border rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-cyber-cyan cursor-pointer">
+                        <option value="Tous">Tous les statuts</option>
+                        <option value="Non lus">Non lus</option>
+                        <option value="En cours">En cours</option>
+                        <option value="Terminés">Terminés</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ══════════════════════════════════════════════════════════════════ -->
+    <!-- 3. CONTENU PRINCIPAL (ACCORDÉONS NUMÉRO PAR NUMÉRO)                -->
+    <!-- ══════════════════════════════════════════════════════════════════ -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-7">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-5 text-xs text-slate-400">
+            <span id="resultsCount">Chargement du catalogue...</span>
+            <div class="flex items-center gap-3">
+                <button id="btnExpandAll" class="hover:text-cyber-cyan transition cursor-pointer">Tout déplier</button>
+                <span>•</span>
+                <button id="btnCollapseAll" class="hover:text-cyber-cyan transition cursor-pointer">Tout replier</button>
+                <button id="btnResetFilters" class="hidden text-joe-gold hover:underline cursor-pointer ml-2">Réinitialiser filtres</button>
+            </div>
+        </div>
+
+        <div id="seriesContainer" class="space-y-4"></div>
+
+        <!-- État vide -->
+        <div id="emptyState" class="hidden text-center py-16 bg-archive-surface/60 border border-dashed border-archive-border rounded-2xl">
+            <p class="text-white font-semibold">Aucune série ne correspond à vos filtres.</p>
+            <p class="text-slate-400 text-xs mt-1">Modifiez votre recherche ou ajoutez votre propre arc.</p>
+        </div>
+    </main>
+
+    <footer class="border-t border-archive-border bg-archive-bg/90 mt-10 py-6">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+            <p><span class="text-slate-300 font-semibold">Chronologie Ultime : Transformers &amp; G.I. Joe</span> — Tracker Numéro par Numéro</p>
+            <div class="flex items-center gap-4">
+                <button id="btnFooterReset" class="hover:text-joe-red transition cursor-pointer">Réinitialiser le catalogue par défaut</button>
+                <span class="text-cyber-cyan/90 font-medium">Autobots, en route ! • Yo Joe !</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ══════════════════════════════════════════════════════════════════ -->
+    <!-- 4. MODALE : AJOUTER UNE SÉRIE / UN ARC                             -->
+    <!-- ══════════════════════════════════════════════════════════════════ -->
+    <div id="addSeriesModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div class="modal-panel bg-archive-surface border border-archive-border rounded-2xl w-full max-w-xl shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
+            <div class="flex items-center justify-between px-6 py-4 border-b border-archive-border bg-archive-bg/60">
+                <h2 class="font-display text-xl font-bold text-white flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-cyber-cyan"></span>
+                    Ajouter une série / un arc
+                </h2>
+                <button onclick="closeModal('addSeriesModal')" class="text-slate-400 hover:text-white p-1 cursor-pointer">✕</button>
+            </div>
+            <form id="addSeriesForm" class="p-6 space-y-4 overflow-y-auto">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Titre de la série / de l'arc *</label>
+                    <input type="text" id="newTitle" required placeholder="Ex: Transformers: Shattered Glass" class="w-full bg-archive-bg border border-archive-border rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-cyber-cyan">
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Univers *</label>
+                        <select id="newUniverse" class="w-full bg-archive-bg border border-archive-border rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-cyber-cyan">
+                            <option value="Transformers">Transformers</option>
+                            <option value="G.I. Joe / Action Force">G.I. Joe / Action Force</option>
+                            <option value="Crossovers">Crossovers / Hasbroverse</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Année(s)</label>
+                        <input type="text" id="newYear" placeholder="Ex: 2024 ou 1986-1988" class="w-full bg-archive-bg border border-archive-border rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-cyber-cyan">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Ère / Éditeur *</label>
+                        <select id="newEra" class="w-full bg-archive-bg border border-archive-border rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-cyber-cyan">
+                            <option value="Battle Action Force (1983+)">Battle Action Force (1983+)</option>
+                            <option value="Marvel US & UK (1982-1994)">Marvel US &amp; UK (1982-1994)</option>
+                            <option value="Devil's Due (2001-2008)">Devil's Due (2001-2008)</option>
+                            <option value="Dreamwave (2002-2004)">Dreamwave (2002-2004)</option>
+                            <option value="IDW 2005-2018 & Hasbroverse">IDW 2005-2018 &amp; Hasbroverse</option>
+                            <option value="IDW Reboot (2019-2022)">IDW Reboot (2019-2022)</option>
+                            <option value="Skybound / Energon Universe (2023-2026+)">Skybound / Energon (2023-2026+)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Priorité</label>
+                        <select id="newPriority" class="w-full bg-archive-bg border border-archive-border rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-cyber-cyan">
+                            <option value="Essentiel">Essentiel</option>
+                            <option value="Culte">Culte</option>
+                            <option value="Recommandé">Recommandé</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Description / Synopsis</label>
+                    <textarea id="newSynopsis" rows="2" placeholder="Brève note sur la série..." class="w-full bg-archive-bg border border-archive-border rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-cyber-cyan"></textarea>
+                </div>
+
+                <!-- Mode d'ajout des numéros -->
+                <div class="bg-archive-bg border border-archive-border rounded-xl p-4 space-y-3">
+                    <label class="block text-xs font-semibold text-cyber-cyan uppercase tracking-wider">Génération des numéros</label>
+                    <div class="flex gap-4 text-xs">
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="radio" name="genMode" value="range" checked onchange="toggleGenMode()" class="accent-cyan-500">
+                            <span>Plage (ex: #1 à #24)</span>
+                        </label>
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="radio" name="genMode" value="list" onchange="toggleGenMode()" class="accent-cyan-500">
+                            <span>Liste personnalisée</span>
+                        </label>
+                    </div>
+                    <div id="genRangeInputs" class="grid grid-cols-3 gap-2.5">
+                        <div>
+                            <label class="text-[11px] text-slate-400">Préfixe</label>
+                            <input type="text" id="newPrefix" value="#" class="w-full bg-archive-surface border border-archive-border rounded px-2.5 py-1.5 text-xs text-white">
+                        </div>
+                        <div>
+                            <label class="text-[11px] text-slate-400">De</label>
+                            <input type="number" id="newStart" value="1" min="1" max="500" class="w-full bg-archive-surface border border-archive-border rounded px-2.5 py-1.5 text-xs text-white">
+                        </div>
+                        <div>
+                            <label class="text-[11px] text-slate-400">À</label>
+                            <input type="number" id="newEnd" value="12" min="1" max="500" class="w-full bg-archive-surface border border-archive-border rounded px-2.5 py-1.5 text-xs text-white">
+                        </div>
+                    </div>
+                    <div id="genListInputs" class="hidden">
+                        <label class="text-[11px] text-slate-400">Séparez les numéros par des virgules ou retours à la ligne</label>
+                        <textarea id="newCustomList" rows="3" placeholder="#1 - Origines, #2 - Bataille, Annual 1..." class="w-full bg-archive-surface border border-archive-border rounded px-2.5 py-1.5 text-xs text-white mt-1"></textarea>
+                    </div>
+                </div>
+
+                <div class="flex justify-end gap-3 pt-2">
+                    <button type="button" onclick="closeModal('addSeriesModal')" class="px-4 py-2 text-sm text-slate-300 hover:text-white cursor-pointer">Annuler</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-gradient-to-r from-cyber-cyan to-sky-500 text-slate-950 font-semibold text-sm cursor-pointer">Créer la série</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════════════════ -->
+    <!-- 5. MODALE : GÉNÉRER UNE PLAGE DE NUMÉROS                           -->
+    <!-- ══════════════════════════════════════════════════════════════════ -->
+    <div id="rangeModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div class="modal-panel bg-archive-surface border border-cyber-cyan/40 rounded-2xl w-full max-w-md p-6 shadow-2xl">
+            <h3 class="font-display text-xl font-bold text-white mb-1">Générer une plage de numéros</h3>
+            <p id="rangeSeriesLabel" class="text-xs text-cyber-cyan mb-4"></p>
+            <form id="rangeForm" class="space-y-4">
+                <input type="hidden" id="rangeSeriesId">
+                <div class="grid grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Préfixe</label>
+                        <input type="text" id="rPrefix" value="#" class="w-full bg-archive-bg border border-archive-border rounded-lg px-3 py-2 text-sm text-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Du n°</label>
+                        <input type="number" id="rStart" value="1" min="1" max="500" class="w-full bg-archive-bg border border-archive-border rounded-lg px-3 py-2 text-sm text-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Au n°</label>
+                        <input type="number" id="rEnd" value="10" min="1" max="500" class="w-full bg-archive-bg border border-archive-border rounded-lg px-3 py-2 text-sm text-white">
+                    </div>
+                </div>
+                <p class="text-[11px] text-slate-400">Les numéros déjà présents dans la série ne seront pas dupliqués.</p>
+                <div class="flex justify-end gap-3">
+                    <button type="button" onclick="closeModal('rangeModal')" class="px-4 py-2 text-sm text-slate-300 hover:text-white cursor-pointer">Annuler</button>
+                    <button type="submit" class="px-4 py-2 rounded-lg bg-cyber-cyan text-slate-950 font-semibold text-sm cursor-pointer">Ajouter</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════════════════ -->
+    <!-- 6. MODALE : PARTAGER & SAUVEGARDER                                 -->
+    <!-- ══════════════════════════════════════════════════════════════════ -->
+    <div id="shareModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div class="modal-panel bg-archive-surface border border-archive-border rounded-2xl w-full max-w-2xl shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
+            <div class="flex items-center justify-between px-6 py-4 border-b border-archive-border bg-archive-bg/60">
+                <h2 class="font-display text-xl font-bold text-white">Partager &amp; Sauvegarder</h2>
+                <button onclick="closeModal('shareModal')" class="text-slate-400 hover:text-white p-1 cursor-pointer">✕</button>
+            </div>
+            <div class="p-6 space-y-5 overflow-y-auto">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <button id="btnCopyDiscord" class="p-3 rounded-xl bg-archive-elevated hover:bg-slate-800 border border-cyber-violet/40 text-white text-sm font-semibold transition cursor-pointer">
+                        Copier résumé Discord / Forum
+                    </button>
+                    <button id="btnExportJSON" class="p-3 rounded-xl bg-archive-elevated hover:bg-slate-800 border border-joe-gold/40 text-white text-sm font-semibold transition cursor-pointer">
+                        Exporter sauvegarde (JSON)
+                    </button>
+                    <button id="btnImportJSON" class="sm:col-span-2 p-3 rounded-xl bg-archive-bg hover:bg-slate-900 border border-archive-border text-slate-200 text-sm font-medium transition cursor-pointer">
+                        Importer un fichier JSON
+                    </button>
+                    <input id="fileImportInput" type="file" accept=".json,application/json" class="hidden">
+                </div>
+
+                <div class="bg-archive-bg/80 border border-archive-border rounded-xl p-5 space-y-3">
+                    <h3 class="font-display text-lg font-bold text-white">Publier ce site gratuitement sur le web</h3>
+                    <ol class="space-y-2.5 text-xs sm:text-sm text-slate-300 leading-relaxed">
+                        <li><strong class="text-cyber-cyan">1. Enregistrer :</strong> téléchargez cette page sous le nom <code class="bg-archive-surface px-1.5 py-0.5 rounded text-cyber-cyan">index.html</code>.</li>
+                        <li><strong class="text-cyber-violet">2. Netlify Drop :</strong> glissez votre dossier sur <em>app.netlify.com/drop</em> pour obtenir une URL publique instantanément.</li>
+                        <li><strong class="text-joe-gold">3. GitHub / Cloudflare Pages :</strong> déposez <code class="bg-archive-surface px-1.5 py-0.5 rounded text-joe-gold">index.html</code> dans un dépôt public et activez <em>Pages</em>.</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modale Confirmation -->
+    <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div class="modal-panel bg-archive-surface border border-joe-red/40 rounded-2xl w-full max-w-md p-6 shadow-2xl">
+            <h3 id="confirmTitle" class="font-display text-xl font-bold text-white mb-2">Confirmer</h3>
+            <p id="confirmDesc" class="text-sm text-slate-400 mb-6"></p>
+            <div class="flex justify-end gap-3">
+                <button onclick="closeModal('confirmModal')" class="px-4 py-2 text-sm text-slate-300 hover:text-white cursor-pointer">Annuler</button>
+                <button id="btnDoConfirm" class="px-4 py-2 rounded-lg bg-joe-red hover:bg-red-500 text-white font-semibold text-sm cursor-pointer">Confirmer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 bg-archive-elevated/95 border border-cyber-cyan/50 text-white text-xs sm:text-sm font-medium px-4 py-3 rounded-xl shadow-2xl">
+        <span id="toastDot" class="w-2 h-2 rounded-full bg-cyber-cyan"></span>
+        <span id="toastText"></span>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════════════════ -->
+    <!-- 7. SCRIPT PRINCIPAL (FIREBASE CLOUD + TRACKER NUMÉRO PAR NUMÉRO)   -->
+    <!-- ══════════════════════════════════════════════════════════════════ -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Générateur de plages de numéros
+        function makeRange(prefix, start, end, notesMap = {}) {
+            const arr = [];
+            for (let i = start; i <= end; i++) {
+                arr.push({
+                    id: `${prefix}${i}`.replace(/[^a-zA-Z0-9_-]/g, '_'),
+                    label: `${prefix}${i}`,
+                    note: notesMap[i] || '',
+                    read: false
+                });
+            }
+            return arr;
+        }
+
+        const ERA_ORDER = [
+            "Battle Action Force (1983+)",
+            "Marvel US & UK (1982-1994)",
+            "Devil's Due (2001-2008)",
+            "Dreamwave (2002-2004)",
+            "IDW 2005-2018 & Hasbroverse",
+            "IDW Reboot (2019-2022)",
+            "Skybound / Energon Universe (2023-2026+)"
+        ];
+
+        // Catalogue complet pré-rempli numéro par numéro
+        function getDefaultCatalog() {
+            return [
+                // --- Battle Action Force ---
+                {
+                    id: 'baf-1983', order: 1,
+                    title: 'Battle Action Force : Origines & Red Shadows',
+                    universe: 'G.I. Joe / Action Force',
+                    era: 'Battle Action Force (1983+)',
+                    year: '1983–1986',
+                    priority: 'Culte',
+                    synopsis: 'La version britannique IPC/Palitoy culte avec le Baron Ironblood et ses Red Shadows face à Action Force.',
+                    issues: [
+                        { id: 'baf_1', label: 'Weekly #1', note: 'Introduction Action Force', read: false },
+                        { id: 'baf_2', label: 'Weekly #2', note: 'Infiltration Red Shadows', read: false },
+                        { id: 'baf_3', label: 'Weekly #3', note: 'SAS vs Baron Ironblood', read: false },
+                        { id: 'baf_4', label: 'Weekly #4', note: 'Z Force en action', read: false },
+                        { id: 'baf_5', label: 'Annual 1984', note: 'Spécial collector', read: false },
+                        { id: 'baf_6', label: 'Annual 1985', note: 'Arc Q Force', read: false },
+                        { id: 'baf_7', label: 'Special 1986', note: 'Transition vers Cobra', read: false }
+                    ]
+                },
+                // --- Marvel US & UK ---
+                {
+                    id: 'tf-marvel-us', order: 2,
+                    title: 'The Transformers (Marvel US #1–80)',
+                    universe: 'Transformers',
+                    era: 'Marvel US & UK (1982-1994)',
+                    year: '1984–1991',
+                    priority: 'Essentiel',
+                    synopsis: 'La série fondatrice américaine de Hasbro/Marvel : du crash de l’Arche jusqu’à l’affrontement mythique contre Unicron.',
+                    issues: makeRange('#', 1, 80, {
+                        1: 'The Transformers (Crash de l’Arche)',
+                        5: 'Shockwave vs Autobots',
+                        8: 'Apparition des Dinobots',
+                        12: 'Prime Time',
+                        24: 'Afterdeath (Mort d’Optimus)',
+                        56: 'Début du run Simon Furman',
+                        75: 'On the Edge of Extinction (Unicron)',
+                        80: 'End of the Road!'
+                    })
+                },
+                {
+                    id: 'tf-marvel-uk', order: 3,
+                    title: 'Transformers UK : Arcs Clés (Man of Iron, Target: 2006...)',
+                    universe: 'Transformers',
+                    era: 'Marvel US & UK (1982-1994)',
+                    year: '1984–1989',
+                    priority: 'Essentiel',
+                    synopsis: 'Sélection des plus grands arcs exclusifs de Marvel UK écrits par Simon Furman.',
+                    issues: [
+                        { id: 'uk_moi1', label: 'UK #9', note: 'Man of Iron (1/4)', read: false },
+                        { id: 'uk_moi2', label: 'UK #10', note: 'Man of Iron (2/4)', read: false },
+                        { id: 'uk_moi3', label: 'UK #11', note: 'Man of Iron (3/4)', read: false },
+                        { id: 'uk_moi4', label: 'UK #12', note: 'Man of Iron (4/4)', read: false },
+                        { id: 'uk_ew1', label: 'UK #22', note: 'The Enemy Within (1/3)', read: false },
+                        { id: 'uk_t2006_1', label: 'UK #78', note: 'Target: 2006 (Début)', read: false },
+                        { id: 'uk_t2006_2', label: 'UK #82', note: 'Galvatron vs Ultra Magnus', read: false },
+                        { id: 'uk_t2006_3', label: 'UK #88', note: 'Target: 2006 (Final)', read: false },
+                        { id: 'uk_tw1', label: 'UK #199', note: 'Time Wars (Début)', read: false },
+                        { id: 'uk_tw2', label: 'UK #205', note: 'Time Wars (Final)', read: false }
+                    ]
+                },
+                {
+                    id: 'gijoe-marvel-arah', order: 4,
+                    title: 'G.I. Joe: A Real American Hero (Marvel #1–155 — Tranches clés)',
+                    universe: 'G.I. Joe / Action Force',
+                    era: 'Marvel US & UK (1982-1994)',
+                    year: '1982–1994',
+                    priority: 'Essentiel',
+                    synopsis: 'Le run légendaire de Larry Hama. Utilisez « Générer une plage » si vous souhaitez déployer l’intégralité jusqu’au #155.',
+                    issues: makeRange('#', 1, 30, {
+                        1: 'Operation: Lady Doomsday',
+                        10: 'Apparition Cobra Commander',
+                        21: 'Silent Interlude (Snake Eyes & Storm Shadow)',
+                        26: 'Origines de Snake Eyes (1/2)',
+                        27: 'Origines de Snake Eyes (2/2)'
+                    }).concat([
+                        { id: 'arah_49', label: '#49', note: 'Invasion Cobra Island', read: false },
+                        { id: 'arah_50', label: '#50', note: 'Guerre Civile Cobra', read: false },
+                        { id: 'arah_75', label: '#75', note: 'Climax de la guerre', read: false },
+                        { id: 'arah_109', label: '#109', note: 'Chute d’un héros', read: false },
+                        { id: 'arah_155', label: '#155', note: 'Final historique Marvel', read: false }
+                    ])
+                },
+                {
+                    id: 'mar-cross-1987', order: 5,
+                    title: 'G.I. Joe and the Transformers (1987)',
+                    universe: 'Crossovers',
+                    era: 'Marvel US & UK (1982-1994)',
+                    year: '1987',
+                    priority: 'Culte',
+                    synopsis: 'Le tout premier crossover officiel entre Autobots, Decepticons, G.I. Joe et Cobra.',
+                    issues: makeRange('#', 1, 4)
+                },
+                // --- Devil's Due ---
+                {
+                    id: 'ddp-disavowed', order: 6,
+                    title: "G.I. Joe: America's Elite / Disavowed (Devil's Due)",
+                    universe: 'G.I. Joe / Action Force',
+                    era: "Devil's Due (2001-2008)",
+                    year: '2005–2008',
+                    priority: 'Recommandé',
+                    synopsis: 'L’arc moderne majeur de Devil’s Due culminant dans l’événement mondial World War III.',
+                    issues: makeRange('#', 1, 12, {
+                        1: 'The New Hunt (Début Disavowed)',
+                        12: 'Final de la saison 1'
+                    })
+                },
+                {
+                    id: 'ddp-tf-gijoe', order: 7,
+                    title: 'G.I. Joe vs. The Transformers (Devil’s Due)',
+                    universe: 'Crossovers',
+                    era: "Devil's Due (2001-2008)",
+                    year: '2003–2004',
+                    priority: 'Culte',
+                    synopsis: 'Cobra reprogramme les Transformers dès leur réveil sur Terre dans un affrontement survolté.',
+                    issues: makeRange('#', 1, 6)
+                },
+                // --- Dreamwave ---
+                {
+                    id: 'dw-war-within', order: 8,
+                    title: 'Transformers: The War Within (Dreamwave)',
+                    universe: 'Transformers',
+                    era: 'Dreamwave (2002-2004)',
+                    year: '2002–2003',
+                    priority: 'Essentiel',
+                    synopsis: 'Simon Furman & Don Figueroa racontent les origines d’Optimus Prime et Megatron sur Cybertron.',
+                    issues: makeRange('#', 1, 6)
+                },
+                {
+                    id: 'dw-micromasters', order: 9,
+                    title: 'Transformers: Micromasters (Dreamwave)',
+                    universe: 'Transformers',
+                    era: 'Dreamwave (2002-2004)',
+                    year: '2004',
+                    priority: 'Recommandé',
+                    synopsis: 'La guerre civile vue par les petites unités sacrifiées de Cybertron.',
+                    issues: makeRange('#', 1, 4)
+                },
+                // --- IDW 2005-2018 & Hasbroverse ---
+                {
+                    id: 'idw-prequels', order: 10,
+                    title: 'IDW Préquelles : Megatron Origin, Autocracy, Monstrosity, Primacy',
+                    universe: 'Transformers',
+                    era: 'IDW 2005-2018 & Hasbroverse',
+                    year: '2007–2014',
+                    priority: 'Essentiel',
+                    synopsis: 'L’ascension tragique de Megatron et les premiers jours du conflit sur Cybertron.',
+                    issues: [
+                        ...makeRange('Megatron Origin #', 1, 4),
+                        { id: 'auto_1', label: 'Autocracy #1–12', note: 'Intégrale Trilogie 1', read: false },
+                        { id: 'mons_1', label: 'Monstrosity #1–12', note: 'Intégrale Trilogie 2', read: false },
+                        { id: 'prim_1', label: 'Primacy #1–4', note: 'Conclusion Trilogie 3', read: false }
+                    ]
+                },
+                {
+                    id: 'idw-gijoe-cobra', order: 11,
+                    title: 'IDW G.I. Joe : Origins, Cobra & Snake Eyes',
+                    universe: 'G.I. Joe / Action Force',
+                    era: 'IDW 2005-2018 & Hasbroverse',
+                    year: '2009–2012',
+                    priority: 'Essentiel',
+                    synopsis: 'Le sommet du thriller d’espionnage G.I. Joe, incluant la légendaire mini-série Cobra.',
+                    issues: [
+                        ...makeRange('Cobra #', 1, 4, { 1: 'Infiltration de Chuckles' }),
+                        ...makeRange('Origins #', 1, 5),
+                        ...makeRange('Snake Eyes #', 1, 6)
+                    ]
+                },
+                {
+                    id: 'idw-mtmte', order: 12,
+                    title: 'Transformers: More Than Meets The Eye (MTMTE)',
+                    universe: 'Transformers',
+                    era: 'IDW 2005-2018 & Hasbroverse',
+                    year: '2012–2016',
+                    priority: 'Essentiel',
+                    synopsis: 'Le chef-d’œuvre space-opera de James Roberts à bord du vaisseau Lost Light.',
+                    issues: makeRange('#', 1, 20, {
+                        1: 'Liars, A to D (Début)',
+                        6: 'Shadowplay (Prélude)',
+                        15: 'Overlord sur le Lost Light'
+                    })
+                },
+                {
+                    id: 'idw-rid', order: 13,
+                    title: 'Transformers: Robots in Disguise (RID)',
+                    universe: 'Transformers',
+                    era: 'IDW 2005-2018 & Hasbroverse',
+                    year: '2012–2016',
+                    priority: 'Culte',
+                    synopsis: 'Le pendant politique et géopolitique de MTMTE sur la reconstruction de Cybertron.',
+                    issues: makeRange('#', 1, 12, { 1: 'The Autonomy Lesson' })
+                },
+                {
+                    id: 'idw-hasbroverse', order: 14,
+                    title: 'Hasbroverse IDW : Revolution (M.A.S.K., ROM, Micronauts, Visionaries)',
+                    universe: 'Crossovers',
+                    era: 'IDW 2005-2018 & Hasbroverse',
+                    year: '2016–2018',
+                    priority: 'Recommandé',
+                    synopsis: 'Le grand univers partagé réunissant les licences phares de Hasbro.',
+                    issues: [
+                        ...makeRange('Revolution #', 1, 5),
+                        { id: 'hb_mask', label: 'M.A.S.K. #1', note: 'One-shot Tie-in', read: false },
+                        { id: 'hb_rom', label: 'ROM #1', note: 'Chevaliers de l’espace', read: false },
+                        { id: 'hb_micro', label: 'Micronauts #1', note: 'Microverse', read: false },
+                        { id: 'hb_vis', label: 'Visionaries #1', note: 'First Strike Tie-in', read: false }
+                    ]
+                },
+                // --- IDW Reboot ---
+                {
+                    id: 'idw-king-grimlock', order: 15,
+                    title: 'Transformers: King Grimlock',
+                    universe: 'Transformers',
+                    era: 'IDW Reboot (2019-2022)',
+                    year: '2021–2022',
+                    priority: 'Culte',
+                    synopsis: 'Grimlock téléporté sur un monde sauvage d’heroic-fantasy où il doit devenir roi.',
+                    issues: makeRange('#', 1, 5)
+                },
+                // --- Skybound / Energon Universe (2023-2026+) ---
+                {
+                    id: 'sky-arah-301', order: 16,
+                    title: 'G.I. Joe: A Real American Hero #301+ & Silent Missions',
+                    universe: 'G.I. Joe / Action Force',
+                    era: 'Skybound / Energon Universe (2023-2026+)',
+                    year: '2023–2026+',
+                    priority: 'Essentiel',
+                    synopsis: 'La suite directe et triomphale du run Marvel par Larry Hama chez Skybound.',
+                    issues: [
+                        ...makeRange('#', 301, 315, { 301: 'Retour historique de Larry Hama' }),
+                        { id: 'sm_1', label: 'Silent Missions #1', note: 'Spécial muet Snake Eyes', read: false }
+                    ]
+                },
+                {
+                    id: 'sky-tf-energon', order: 17,
+                    title: 'Transformers (Skybound / Energon Universe)',
+                    universe: 'Transformers',
+                    era: 'Skybound / Energon Universe (2023-2026+)',
+                    year: '2023–2026+',
+                    priority: 'Essentiel',
+                    synopsis: 'Le phénomène de Daniel Warren Johnson au cœur de l’Energon Universe.',
+                    issues: makeRange('#', 1, 18, {
+                        1: 'Début explosif (DWJ)',
+                        6: 'Climax de l’Arc 1',
+                        12: 'Final de l’Arc 2'
+                    })
+                },
+                {
+                    id: 'sky-tomb-raider-2026', order: 18,
+                    title: 'G.I. Joe / Tomb Raider (Événement 2026)',
+                    universe: 'Crossovers',
+                    era: 'Skybound / Energon Universe (2023-2026+)',
+                    year: '2026',
+                    priority: 'Recommandé',
+                    synopsis: 'La rencontre événementielle de 2026 entre l’unité G.I. Joe et Lara Croft.',
+                    issues: makeRange('#', 1, 4, { 1: 'Rencontre au temple' })
+                }
+            ];
+        }
+
+        // État global
+        let catalog = [];
+        let expandedIds = new Set(['tf-marvel-us', 'sky-tf-energon']);
+        let activeUniverse = 'Tous';
+        let db = null;
+        let userId = null;
+        let isCloudReady = false;
+        let pendingConfirm = null;
+
+        // Initialisation Firebase (avec fallback fluide localStorage)
+        async function initCloud() {
+            const dot = document.getElementById('cloudStatusDot');
+            const txt = document.getElementById('cloudStatusText');
+            try {
+                const appId = typeof __app_id !== 'undefined' ? __app_id : 'tf-gijoe-tracker-default';
+                if (typeof __firebase_config === 'undefined') {
+                    throw new Error('Mode local uniquement');
+                }
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                const auth = getAuth(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+                userId = auth.currentUser?.uid;
+                if (!userId) throw new Error('Auth anonyme impossible');
+
+                const docRef = doc(db, 'artifacts', appId, 'users', userId, 'trackerData', 'state');
+                const snap = await getDoc(docRef);
+                if (snap.exists() && Array.isArray(snap.data().catalog)) {
+                    catalog = snap.data().catalog;
+                } else {
+                    catalog = getDefaultCatalog();
+                    await setDoc(docRef, { catalog, updatedAt: Date.now() });
+                }
+                isCloudReady = true;
+                dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400';
+                txt.textContent = 'Sauvegarde Cloud active';
+                render();
+            } catch (err) {
+                // Fallback propre localStorage
+                dot.className = 'w-1.5 h-1.5 rounded-full bg-cyber-cyan';
+                txt.textContent = 'Sauvegarde locale active';
+                try {
+                    const saved = localStorage.getItem('tf_gijoe_issue_tracker_v1');
+                    catalog = saved ? JSON.parse(saved) : getDefaultCatalog();
+                } catch (e) {
+                    catalog = getDefaultCatalog();
+                }
+                render();
+            }
+        }
+
+        async function persistData() {
+            try {
+                localStorage.setItem('tf_gijoe_issue_tracker_v1', JSON.stringify(catalog));
+            } catch (e) {}
+
+            if (isCloudReady && db && userId) {
+                try {
+                    const appId = typeof __app_id !== 'undefined' ? __app_id : 'tf-gijoe-tracker-default';
+                    const docRef = doc(db, 'artifacts', appId, 'users', userId, 'trackerData', 'state');
+                    await setDoc(docRef, { catalog, updatedAt: Date.now() });
+                } catch (e) {
+                    showToast('Erreur de synchro Cloud', 'red');
+                }
+            }
+        }
+
+        // Helpers UI
+        function showToast(msg, color = 'cyan') {
+            const toast = document.getElementById('toast');
+            const dot = document.getElementById('toastDot');
+            document.getElementById('toastText').textContent = msg;
+            dot.className = 'w-2 h-2 rounded-full ' + (color === 'red' ? 'bg-joe-red' : color === 'violet' ? 'bg-cyber-violet' : 'bg-cyber-cyan');
+            toast.classList.remove('hidden');
+            toast.classList.add('flex');
+            clearTimeout(window.__tTimer);
+            window.__tTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+                toast.classList.remove('flex');
+            }, 2600);
+        }
+
+        function escapeHTML(str) {
+            return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+        }
+
+        window.closeModal = id => {
+            const el = document.getElementById(id);
+            el.classList.add('hidden');
+            el.classList.remove('flex');
+        };
+        function openModal(id) {
+            const el = document.getElementById(id);
+            el.classList.remove('hidden');
+            el.classList.add('flex');
+        }
+
+        window.toggleGenMode = () => {
+            const mode = document.querySelector('input[name="genMode"]:checked').value;
+            document.getElementById('genRangeInputs').classList.toggle('hidden', mode !== 'range');
+            document.getElementById('genListInputs').classList.toggle('hidden', mode !== 'list');
+        };
+
+        // Statistiques globales
+        function updateGlobalStats() {
+            let totalIssues = 0;
+            let readIssues = 0;
+            let completedSeries = 0;
+
+            catalog.forEach(s => {
+                const len = s.issues.length;
+                const rd = s.issues.filter(i => i.read).length;
+                totalIssues += len;
+                readIssues += rd;
+                if (len > 0 && rd === len) completedSeries++;
+            });
+
+            const pct = totalIssues ? Math.round((readIssues / totalIssues) * 100) : 0;
+            document.getElementById('statSeries').textContent = catalog.length;
+            document.getElementById('statIssuesRead').textContent = `${readIssues} / ${totalIssues}`;
+            document.getElementById('statCompleted').textContent = `${completedSeries} / ${catalog.length}`;
+            document.getElementById('statPercent').textContent = `${pct}%`;
+            document.getElementById('globalProgressBar').style.width = `${pct}%`;
+        }
+
+        // Filtrage
+        function getFiltered() {
+            const q = document.getElementById('searchInput').value.toLowerCase().trim();
+            const era = document.getElementById('filterEra').value;
+            const status = document.getElementById('filterStatus').value;
+
+            return catalog.slice().sort((a, b) => a.order - b.order).filter(s => {
+                if (activeUniverse !== 'Tous' && s.universe !== activeUniverse) return false;
+                if (era !== 'Toutes' && s.era !== era) return false;
+                const rd = s.issues.filter(i => i.read).length;
+                const len = s.issues.length;
+                if (status === 'Non lus' && rd > 0) return false;
+                if (status === 'En cours' && (rd === 0 || rd === len)) return false;
+                if (status === 'Terminés' && !(len > 0 && rd === len)) return false;
+                if (q) {
+                    const hay = `${s.title} ${s.era} ${s.universe} ${s.synopsis} ${s.year}`.toLowerCase();
+                    if (!hay.includes(q)) return false;
+                }
+                return true;
+            });
+        }
+
+        function getUniverseBadge(u) {
+            if (u === 'Transformers') return 'bg-cyber-cyan/15 text-cyan-300 border-cyber-cyan/35';
+            if (u === 'G.I. Joe / Action Force') return 'bg-joe-gold/15 text-amber-300 border-joe-gold/35';
+            return 'bg-cyber-violet/15 text-purple-300 border-cyber-violet/35';
+        }
+
+        // Rendu principal
+        function render() {
+            updateGlobalStats();
+            const list = getFiltered();
+            const container = document.getElementById('seriesContainer');
+            const empty = document.getElementById('emptyState');
+            const hasFilters = activeUniverse !== 'Tous' || document.getElementById('filterEra').value !== 'Toutes' || document.getElementById('filterStatus').value !== 'Tous' || document.getElementById('searchInput').value.trim() !== '';
+
+            document.getElementById('resultsCount').textContent = `${list.length} série(s) affichée(s) sur ${catalog.length}`;
+            document.getElementById('btnResetFilters').classList.toggle('hidden', !hasFilters);
+
+            container.innerHTML = '';
+            if (!list.length) {
+                empty.classList.remove('hidden');
+                return;
+            }
+            empty.classList.add('hidden');
+
+            list.forEach(s => {
+                const isOpen = expandedIds.has(s.id);
+                const total = s.issues.length;
+                const read = s.issues.filter(i => i.read).length;
+                const pct = total ? Math.round((read / total) * 100) : 0;
+                const uBadge = getUniverseBadge(s.universe);
+
+                const card = document.createElement('section');
+                card.className = `series-card rounded-2xl border overflow-hidden ${isOpen ? 'border-cyber-cyan/50 bg-archive-surface shadow-lg shadow-cyan-500/5' : 'border-archive-border bg-archive-surface/90 hover:border-slate-600'}`;
+
+                card.innerHTML = `
+                    <!-- En-tête accordéon -->
+                    <div class="p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 cursor-pointer select-none" onclick="toggleExpand('${s.id}')">
+                        <div class="flex-1 min-w-0">
+                            <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                                <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${uBadge}">${escapeHTML(s.universe)}</span>
+                                <span class="text-[11px] text-slate-400 font-medium">${escapeHTML(s.era)} • ${escapeHTML(s.year || '')}</span>
+                                <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-archive-bg border border-archive-border text-joe-red">${escapeHTML(s.priority || 'Recommandé')}</span>
+                            </div>
+                            <h2 class="font-grotesk text-base sm:text-lg font-bold text-white leading-snug">${escapeHTML(s.title)}</h2>
+                            ${s.synopsis ? `<p class="text-xs text-slate-400 mt-1 line-clamp-2">${escapeHTML(s.synopsis)}</p>` : ''}
+                        </div>
+
+                        <div class="flex flex-wrap sm:flex-nowrap items-center gap-4 shrink-0">
+                            <!-- Barre locale de progression -->
+                            <div class="w-40">
+                                <div class="flex items-center justify-between text-[11px] font-semibold mb-1">
+                                    <span class="text-slate-300">${read} / ${total} lus</span>
+                                    <span class="${pct === 100 ? 'text-emerald-400' : 'text-cyber-cyan'}">${pct}%</span>
+                                </div>
+                                <div class="w-full h-2 bg-archive-bg rounded-full overflow-hidden border border-archive-border">
+                                    <div class="h-full rounded-full transition-all duration-300 ${pct === 100 ? 'bg-emerald-400' : 'bg-gradient-to-r from-cyber-cyan to-cyber-violet'}" style="width:${pct}%"></div>
+                                </div>
+                            </div>
+                            <div class="w-8 h-8 rounded-lg bg-archive-bg border border-archive-border flex items-center justify-center text-slate-300 transition-transform duration-200 ${isOpen ? 'rotate-180 text-cyber-cyan border-cyber-cyan/40' : ''}">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Corps extensible : Liste des numéros -->
+                    ${isOpen ? `
+                        <div class="border-t border-archive-border bg-archive-bg/60 p-4 sm:p-5">
+                            <!-- Boutons rapides -->
+                            <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-4 border-b border-archive-border/60">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <button onclick="markAll('${s.id}', true)" class="px-3 py-1.5 rounded-lg bg-cyber-cyan/15 hover:bg-cyber-cyan/25 border border-cyber-cyan/40 text-cyber-cyan text-xs font-semibold transition cursor-pointer">Tout cocher</button>
+                                    <button onclick="markAll('${s.id}', false)" class="px-3 py-1.5 rounded-lg bg-archive-surface hover:bg-slate-800 border border-archive-border text-slate-300 text-xs font-medium transition cursor-pointer">Tout décocher</button>
+                                    <button onclick="openRangeModal('${s.id}')" class="px-3 py-1.5 rounded-lg bg-cyber-violet/15 hover:bg-cyber-violet/25 border border-cyber-violet/40 text-purple-300 text-xs font-semibold transition cursor-pointer">+ Générer une plage</button>
+                                </div>
+                                ${s.isCustom ? `<button onclick="deleteSeries('${s.id}')" class="text-xs text-joe-red hover:underline cursor-pointer">Supprimer la série</button>` : ''}
+                            </div>
+
+                            <!-- Grille numéro par numéro -->
+                            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2">
+                                ${s.issues.map(issue => `
+                                    <label class="flex items-start gap-2.5 p-2.5 rounded-xl border transition cursor-pointer select-none ${issue.read ? 'bg-cyber-cyan/10 border-cyber-cyan/35' : 'bg-archive-surface border-archive-border hover:border-slate-500'}">
+                                        <input type="checkbox" ${issue.read ? 'checked' : ''} onchange="toggleIssue('${s.id}', '${issue.id}')" class="issue-check appearance-none w-4 h-4 mt-0.5 rounded border border-slate-500 bg-transparent shrink-0 cursor-pointer transition">
+                                        <div class="min-w-0">
+                                            <div class="text-xs font-bold ${issue.read ? 'line-through text-cyber-cyan' : 'text-white'} truncate">${escapeHTML(issue.label)}</div>
+                                            ${issue.note ? `<div class="text-[10px] text-slate-400 leading-tight mt-0.5 line-clamp-2">${escapeHTML(issue.note)}</div>` : ''}
+                                        </div>
+                                    </label>
+                                `).join('')}
+                            </div>
+                        </div>
+                    ` : ''}
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // Actions interactives exposées
+        window.toggleExpand = id => {
+            if (expandedIds.has(id)) expandedIds.delete(id);
+            else expandedIds.add(id);
+            render();
+        };
+
+        window.toggleIssue = (seriesId, issueId) => {
+            const s = catalog.find(x => x.id === seriesId);
+            if (!s) return;
+            const iss = s.issues.find(i => i.id === issueId);
+            if (!iss) return;
+            iss.read = !iss.read;
+            persistData();
+            render();
+        };
+
+        window.markAll = (seriesId, state) => {
+            const s = catalog.find(x => x.id === seriesId);
+            if (!s) return;
+            s.issues.forEach(i => i.read = state);
+            persistData();
+            render();
+            showToast(state ? 'Tous les numéros cochés !' : 'Tous les numéros décochés', state ? 'cyan' : 'violet');
+        };
+
+        window.openRangeModal = seriesId => {
+            const s = catalog.find(x => x.id === seriesId);
+            if (!s) return;
+            document.getElementById('rangeSeriesId').value = s.id;
+            document.getElementById('rangeSeriesLabel').textContent = s.title;
+            openModal('rangeModal');
+        };
+
+        window.deleteSeries = seriesId => {
+            const s = catalog.find(x => x.id === seriesId);
+            if (!s) return;
+            document.getElementById('confirmTitle').textContent = 'Supprimer cette série ?';
+            document.getElementById('confirmDesc').textContent = `Supprimer définitivement « ${s.title} » ?`;
+            pendingConfirm = () => {
+                catalog = catalog.filter(x => x.id !== seriesId);
+                expandedIds.delete(seriesId);
+                persistData();
+                render();
+                showToast('Série supprimée', 'red');
+            };
+            openModal('confirmModal');
+        };
+
+        function updateUniversePills() {
+            document.querySelectorAll('.u-pill').forEach(btn => {
+                const active = btn.dataset.universe === activeUniverse;
+                btn.className = 'u-pill shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold border transition cursor-pointer ' + (
+                    active ? 'bg-cyber-cyan text-slate-950 border-cyber-cyan shadow-md shadow-cyan-500/20'
+                           : 'bg-archive-surface text-slate-300 border-archive-border hover:border-cyber-cyan/40 hover:text-white'
+                );
+            });
+        }
+
+        // Binding événements DOM
+        document.querySelectorAll('.u-pill').forEach(btn => {
+            btn.addEventListener('click', () => {
+                activeUniverse = btn.dataset.universe;
+                updateUniversePills();
+                render();
+            });
+        });
+
+        document.getElementById('searchInput').addEventListener('input', render);
+        document.getElementById('filterEra').addEventListener('change', render);
+        document.getElementById('filterStatus').addEventListener('change', render);
+        document.getElementById('btnResetFilters').addEventListener('click', () => {
+            activeUniverse = 'Tous';
+            document.getElementById('searchInput').value = '';
+            document.getElementById('filterEra').value = 'Toutes';
+            document.getElementById('filterStatus').value = 'Tous';
+            updateUniversePills();
+            render();
+        });
+
+        document.getElementById('btnExpandAll').addEventListener('click', () => {
+            catalog.forEach(s => expandedIds.add(s.id));
+            render();
+        });
+        document.getElementById('btnCollapseAll').addEventListener('click', () => {
+            expandedIds.clear();
+            render();
+        });
+
+        document.getElementById('btnOpenAdd').addEventListener('click', () => openModal('addSeriesModal'));
+        document.getElementById('btnOpenShare').addEventListener('click', () => openModal('shareModal'));
+
+        // Soumission : Ajouter une série
+        document.getElementById('addSeriesForm').addEventListener('submit', e => {
+            e.preventDefault();
+            const title = document.getElementById('newTitle').value.trim();
+            if (!title) return;
+
+            const mode = document.querySelector('input[name="genMode"]:checked').value;
+            let issues = [];
+            if (mode === 'range') {
+                const prefix = document.getElementById('newPrefix').value || '#';
+                const start = Math.max(1, parseInt(document.getElementById('newStart').value, 10) || 1);
+                const end = Math.max(start, parseInt(document.getElementById('newEnd').value, 10) || start);
+                issues = makeRange(prefix, start, Math.min(end, start + 300));
+            } else {
+                const raw = document.getElementById('newCustomList').value;
+                issues = raw.split(/[,\n]+/).map(x => x.trim()).filter(Boolean).map((lbl, idx) => ({
+                    id: `custom_${Date.now()}_${idx}`,
+                    label: lbl,
+                    note: '',
+                    read: false
+                }));
+            }
+
+            const newId = 'custom-' + Date.now();
+            catalog.push({
+                id: newId,
+                order: catalog.length + 1,
+                title,
+                universe: document.getElementById('newUniverse').value,
+                era: document.getElementById('newEra').value,
+                year: document.getElementById('newYear').value.trim(),
+                priority: document.getElementById('newPriority').value,
+                synopsis: document.getElementById('newSynopsis').value.trim(),
+                issues,
+                isCustom: true
+            });
+            expandedIds.add(newId);
+            persistData();
+            render();
+            closeModal('addSeriesModal');
+            e.target.reset();
+            showToast(`Série ajoutée (${issues.length} numéros)`, 'cyan');
+        });
+
+        // Soumission : Générer une plage
+        document.getElementById('rangeForm').addEventListener('submit', e => {
+            e.preventDefault();
+            const s = catalog.find(x => x.id === document.getElementById('rangeSeriesId').value);
+            if (!s) return;
+            const prefix = document.getElementById('rPrefix').value || '#';
+            const start = Math.max(1, parseInt(document.getElementById('rStart').value, 10) || 1);
+            const end = Math.max(start, parseInt(document.getElementById('rEnd').value, 10) || start);
+            const existingLabels = new Set(s.issues.map(i => i.label));
+            let added = 0;
+            for (let i = start; i <= Math.min(end, start + 300); i++) {
+                const lbl = `${prefix}${i}`;
+                if (!existingLabels.has(lbl)) {
+                    s.issues.push({ id: `${prefix}${i}_${Date.now()}`.replace(/[^a-zA-Z0-9_-]/g, '_'), label: lbl, note: '', read: false });
+                    added++;
+                }
+            }
+            persistData();
+            render();
+            closeModal('rangeModal');
+            showToast(`${added} nouveau(x) numéro(s) ajouté(s) !`, 'violet');
+        });
+
+        // Export / Import JSON
+        document.getElementById('btnExportJSON').addEventListener('click', () => {
+            const blob = new Blob([JSON.stringify(catalog, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'chronologie-transformers-gijoe-issues.json';
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Sauvegarde JSON téléchargée !', 'cyan');
+        });
+
+        const fileInput = document.getElementById('fileImportInput');
+        document.getElementById('btnImportJSON').addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('change', e => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = ev => {
+                try {
+                    const parsed = JSON.parse(ev.target.result);
+                    if (!Array.isArray(parsed)) throw new Error('Format invalide');
+                    catalog = parsed;
+                    persistData();
+                    render();
+                    closeModal('shareModal');
+                    showToast('Import JSON réussi !', 'cyan');
+                } catch (err) {
+                    showToast('Fichier JSON invalide', 'red');
+                }
+                fileInput.value = '';
+            };
+            reader.readAsText(file);
+        });
+
+        // Copie Discord
+        document.getElementById('btnCopyDiscord').addEventListener('click', () => {
+            let total = 0, read = 0;
+            const lines = ['**Chronologie Ultime : Transformers & G.I. Joe**', ''];
+            catalog.forEach(s => {
+                const len = s.issues.length;
+                const rd = s.issues.filter(i => i.read).length;
+                total += len; read += rd;
+                lines.push(`${rd === len && len > 0 ? '✅' : rd > 0 ? '🔄' : '⬜'} **${s.title}** — \`${rd}/${len} lus\``);
+            });
+            lines.splice(1, 0, `Progression globale : **${read}/${total} numéros lus** (${total ? Math.round((read/total)*100) : 0}%)`);
+            const ta = document.createElement('textarea');
+            ta.value = lines.join('\n');
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            ta.remove();
+            showToast('Résumé copié pour Discord / Forum !', 'violet');
+        });
+
+        // Reset catalogue
+        document.getElementById('btnFooterReset').addEventListener('click', () => {
+            document.getElementById('confirmTitle').textContent = 'Réinitialiser le catalogue ?';
+            document.getElementById('confirmDesc').textContent = 'Toute votre progression numéro par numéro sera remise à zéro.';
+            pendingConfirm = () => {
+                catalog = getDefaultCatalog();
+                persistData();
+                render();
+                showToast('Catalogue réinitialisé', 'cyan');
+            };
+            openModal('confirmModal');
+        });
+
+        document.getElementById('btnDoConfirm').addEventListener('click', () => {
+            if (typeof pendingConfirm === 'function') pendingConfirm();
+            pendingConfirm = null;
+            closeModal('confirmModal');
+        });
+
+        // Lancement
+        updateUniversePills();
+        initCloud();
+    </script>
+</body>
+</html>
