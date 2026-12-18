@@ -1,0 +1,1359 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Archive Comics : Transformers &amp; G.I. Joe — Éditeurs &amp; Covers</title>
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Polices Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Rajdhani:wght@600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Rajdhani', 'sans-serif'],
+                        grotesk: ['"Space Grotesk"', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Fond obsidienne / grille collector subtile */
+        body {
+            background-color: #07090e;
+            background-image:
+                radial-gradient(ellipse 70% 45% at 15% 0%, rgba(239, 68, 68, 0.09), transparent 55%),
+                radial-gradient(ellipse 60% 40% at 85% 5%, rgba(168, 85, 247, 0.09), transparent 55%),
+                radial-gradient(ellipse 60% 45% at 50% 100%, rgba(6, 182, 212, 0.07), transparent 60%),
+                linear-gradient(rgba(30, 41, 59, 0.25) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(30, 41, 59, 0.25) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+            background-attachment: fixed;
+        }
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #07090e; }
+        ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 99px; }
+        ::-webkit-scrollbar-thumb:hover { background: #475569; }
+
+        /* Checkbox personnalisée */
+        .issue-check:checked {
+            background-color: #10b981;
+            border-color: #10b981;
+            background-image: url("data:image/svg+xml,%3csvg viewBox='0 0 16 16' fill='%2305080f' xmlns='http://www.w3.org/2000/svg'%3e%3cpath d='M12.207 4.793a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0l-2-2a1 1 0 011.414-1.414L6.5 9.086l4.293-4.293a1 1 0 011.414 0z'/%3e%3c/svg%3e");
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.45);
+        }
+
+        /* Animation modales */
+        @keyframes modalIn {
+            from { opacity: 0; transform: scale(0.96) translateY(8px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .modal-panel { animation: modalIn 0.18s cubic-bezier(0.16, 1, 0.3, 1); }
+
+        /* Masquer la scrollbar horizontale des onglets */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="text-slate-100 min-h-screen flex flex-col antialiased selection:bg-cyan-500 selection:text-slate-950">
+
+    <!-- ══════════════════════════════════════════════════════════════════ -->
+    <!-- EN-TÊTE PRINCIPAL & BARRE DE PROGRESSION GLOBALE                   -->
+    <!-- ══════════════════════════════════════════════════════════════════ -->
+    <header class="border-b border-slate-800/80 bg-slate-950/70 backdrop-blur-xl">
+        <div class="h-1 w-full bg-gradient-to-r from-red-500 via-cyan-400 via-amber-400 via-violet-500 via-emerald-400 to-pink-500"></div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+                <div class="max-w-2xl">
+                    <div class="flex flex-wrap items-center gap-2 mb-2">
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-slate-900 border border-slate-700 text-[11px] font-semibold uppercase tracking-widest text-slate-300">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                            Archive Collector • Local &amp; GitHub Pages Ready
+                        </span>
+                    </div>
+                    <h1 class="font-display text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white leading-tight">
+                        Archive Comics :
+                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-violet-400">Transformers</span>
+                        <span class="text-slate-600 font-light mx-1">&amp;</span>
+                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 to-red-500">G.I. Joe</span>
+                    </h1>
+                    <p class="mt-1.5 text-sm text-slate-400">
+                        Organisé par <strong class="text-slate-200">éditeur / ère</strong>. Ajoutez librement vos numéros, notes personnelles et <strong class="text-slate-200">covers</strong> (URL ou fichier local).
+                    </p>
+                </div>
+
+                <!-- Boutons d'actions globaux -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <button id="btnAddSeries" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-semibold text-sm shadow-lg shadow-cyan-500/20 transition cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                        Ajouter une série / omnibus
+                    </button>
+                    <button id="btnExportJSON" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-medium text-xs sm:text-sm transition cursor-pointer" title="Sauvegarder / Exporter en JSON">
+                        <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/></svg>
+                        Sauvegarde / Export JSON
+                    </button>
+                    <button id="btnImportJSON" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-medium text-xs sm:text-sm transition cursor-pointer" title="Importer un fichier JSON">
+                        <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M17 8l-5-5-5 5M12 3v12"/></svg>
+                        Importer JSON
+                    </button>
+                    <input type="file" id="fileImportInput" accept=".json,application/json" class="hidden">
+                    <button id="btnResetAll" class="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-slate-900 hover:bg-red-950/60 border border-slate-700 hover:border-red-500/50 text-slate-400 hover:text-red-300 font-medium text-xs sm:text-sm transition cursor-pointer" title="Réinitialiser les données par défaut">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                        Réinitialiser
+                    </button>
+                </div>
+            </div>
+
+            <!-- Barre de progression globale -->
+            <div class="mt-6 bg-slate-900/90 border border-slate-800 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center gap-4">
+                <div class="flex items-center gap-6 shrink-0">
+                    <div>
+                        <p class="text-[10px] uppercase tracking-wider font-semibold text-slate-400">Numéros lus</p>
+                        <p id="statIssues" class="font-display text-2xl font-bold text-white leading-none mt-0.5">0 / 0</p>
+                    </div>
+                    <div class="h-8 w-px bg-slate-800"></div>
+                    <div>
+                        <p class="text-[10px] uppercase tracking-wider font-semibold text-slate-400">Séries complètes</p>
+                        <p id="statSeries" class="font-display text-2xl font-bold text-white leading-none mt-0.5">0 / 0</p>
+                    </div>
+                </div>
+                <div class="flex-1">
+                    <div class="flex justify-between items-center text-xs font-semibold mb-1.5">
+                        <span class="text-slate-400 uppercase tracking-wider text-[10px]">Progression globale de la collection</span>
+                        <span id="statPercent" class="text-emerald-400 font-display text-base font-bold">0%</span>
+                    </div>
+                    <div class="w-full h-3 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
+                        <div id="globalProgressBar" class="h-full rounded-full bg-gradient-to-r from-red-500 via-amber-400 via-cyan-400 to-emerald-400 transition-all duration-500 ease-out" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ══════════════════════════════════════════════════════════════════ -->
+    <!-- BARRE STICKY : ONGLETS ÉDITEURS + RECHERCHE + FILTRE STATUT        -->
+    <!-- ══════════════════════════════════════════════════════════════════ -->
+    <nav class="sticky top-0 z-30 bg-slate-950/92 backdrop-blur-xl border-b border-slate-800 shadow-xl">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 space-y-3">
+            <!-- Onglets Éditeurs / Ères -->
+            <div id="eraTabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5"></div>
+
+            <!-- Recherche & Filtre Statut & Accordéons -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <div class="relative flex-1 max-w-md">
+                    <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                    <input id="searchInput" type="text" placeholder="Rechercher série, numéro, titre, note..." class="w-full bg-slate-900 border border-slate-700/80 rounded-xl pl-9 pr-3 py-2 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 transition">
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <div id="statusFilter" class="inline-flex bg-slate-900 border border-slate-800 rounded-xl p-1 text-xs font-medium">
+                        <button data-status="all" class="status-btn px-3 py-1.5 rounded-lg transition cursor-pointer">Tous</button>
+                        <button data-status="read" class="status-btn px-3 py-1.5 rounded-lg transition cursor-pointer">Lus</button>
+                        <button data-status="unread" class="status-btn px-3 py-1.5 rounded-lg transition cursor-pointer">À lire</button>
+                    </div>
+                    <button id="btnExpandAll" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs text-slate-300 transition cursor-pointer">Tout déplier</button>
+                    <button id="btnCollapseAll" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs text-slate-300 transition cursor-pointer">Tout replier</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ══════════════════════════════════════════════════════════════════ -->
+    <!-- CONTENU PRINCIPAL (GROUPÉ PAR ÉDITEUR / ÈRE)                       -->
+    <!-- ══════════════════════════════════════════════════════════════════ -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-7">
+        <div id="contentContainer" class="space-y-8"></div>
+
+        <!-- État vide -->
+        <div id="emptyState" class="hidden text-center py-16 bg-slate-900/50 border border-dashed border-slate-700 rounded-2xl">
+            <svg class="w-12 h-12 mx-auto text-slate-600 mb-3" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+            <p class="text-white font-semibold">Aucune série ou aucun numéro trouvé</p>
+            <p class="text-slate-400 text-xs mt-1">Changez vos filtres ou ajoutez une nouvelle série / omnibus.</p>
+        </div>
+    </main>
+
+    <!-- Pied de page -->
+    <footer class="border-t border-slate-800/80 bg-slate-950/90 mt-10 py-6">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+            <p><strong class="text-slate-300">Archive Comics : Transformers &amp; G.I. Joe</strong> — Sauvegarde automatique dans votre navigateur (<code class="text-slate-400">localStorage</code>).</p>
+            <p class="text-slate-400">Astuce : exportez régulièrement un <span class="text-emerald-400 font-medium">JSON</span> pour sauvegarder vos covers et votre ordre.</p>
+        </div>
+    </footer>
+
+    <!-- ══════════════════════════════════════════════════════════════════ -->
+    <!-- MODALE : AJOUTER / ÉDITER UNE SÉRIE                                -->
+    <!-- ══════════════════════════════════════════════════════════════════ -->
+    <div id="seriesModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div class="modal-panel bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-xl shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
+            <div class="flex items-center justify-between px-6 py-4 border-b border-slate-800 bg-slate-950/60">
+                <h2 id="seriesModalTitle" class="font-display text-2xl font-bold text-white">Ajouter une série / omnibus</h2>
+                <button type="button" onclick="closeModal('seriesModal')" class="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 cursor-pointer">✕</button>
+            </div>
+            <form id="seriesForm" class="p-6 space-y-4 overflow-y-auto">
+                <input type="hidden" id="sEditId">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Titre de la série / de l'omnibus *</label>
+                    <input type="text" id="sTitle" required placeholder="Ex: Transformers: Lost Light" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-400">
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Éditeur / Ère *</label>
+                        <select id="sEra" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-400">
+                            <option value="marvel">Marvel Era</option>
+                            <option value="dreamwave">Dreamwave Era</option>
+                            <option value="ddp">DDP Era</option>
+                            <option value="idw">IDW Era</option>
+                            <option value="skybound">Skybound</option>
+                            <option value="mangas">Mangas</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Univers *</label>
+                        <select id="sUniverse" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-400">
+                            <option value="Transformers">Transformers</option>
+                            <option value="G.I. Joe">G.I. Joe</option>
+                            <option value="Crossover">Crossover</option>
+                            <option value="Manga">Manga</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Période / Année</label>
+                        <input type="text" id="sYear" placeholder="Ex: 1984–1991" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-400">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Badge spécial (optionnel)</label>
+                        <input type="text" id="sBadge" placeholder="Ex: ORIGINS, CULTE..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-400">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Notes / Présentation</label>
+                    <textarea id="sNotes" rows="2" placeholder="Remarques sur l'ordre de lecture, éditions possédées..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-400"></textarea>
+                </div>
+
+                <!-- Gestion de la Cover de série -->
+                <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-4 space-y-3">
+                    <label class="block text-xs font-semibold text-cyan-400 uppercase tracking-wider">Cover de la série (optionnelle)</label>
+                    <div class="flex items-start gap-4">
+                        <div class="w-16 h-24 rounded-lg bg-slate-900 border border-slate-700 overflow-hidden shrink-0 flex items-center justify-center">
+                            <img id="sCoverPreview" src="" alt="Aperçu cover" class="w-full h-full object-cover hidden">
+                            <span id="sCoverPlaceholder" class="text-[10px] text-slate-500 text-center px-1">Aucune cover</span>
+                        </div>
+                        <div class="flex-1 space-y-2">
+                            <input type="url" id="sCoverUrl" placeholder="Coller une URL d'image (https://...)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-cyan-400">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs text-slate-200 cursor-pointer transition">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                                    Importer une image locale
+                                    <input type="file" id="sCoverFile" accept="image/*" class="hidden">
+                                </label>
+                                <button type="button" id="sCoverClear" class="text-xs text-red-400 hover:underline cursor-pointer hidden">Retirer la cover</button>
+                            </div>
+                            <p class="text-[10px] text-slate-500">Les images locales sont compressées automatiquement pour tenir dans le navigateur.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-end gap-3 pt-2">
+                    <button type="button" onclick="closeModal('seriesModal')" class="px-4 py-2 text-sm text-slate-300 hover:text-white cursor-pointer">Annuler</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-semibold text-sm cursor-pointer">Enregistrer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════════════════ -->
+    <!-- MODALE : AJOUTER / ÉDITER UN NUMÉRO                                -->
+    <!-- ══════════════════════════════════════════════════════════════════ -->
+    <div id="issueModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div class="modal-panel bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
+            <div class="flex items-center justify-between px-6 py-4 border-b border-slate-800 bg-slate-950/60">
+                <div>
+                    <h2 id="issueModalTitle" class="font-display text-2xl font-bold text-white">Ajouter un numéro</h2>
+                    <p id="issueModalSeriesName" class="text-xs text-cyan-400 truncate max-w-xs sm:max-w-sm"></p>
+                </div>
+                <button type="button" onclick="closeModal('issueModal')" class="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 cursor-pointer">✕</button>
+            </div>
+            <form id="issueForm" class="p-6 space-y-4 overflow-y-auto">
+                <input type="hidden" id="iSeriesId">
+                <input type="hidden" id="iEditId">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Numéro / Label *</label>
+                        <input type="text" id="iLabel" required placeholder="#1, Annual #2..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-400">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Titre / Arc (optionnel)</label>
+                        <input type="text" id="iTitle" placeholder="Ex: Silent Interlude" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-400">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Note personnelle (optionnel)</label>
+                    <textarea id="iNote" rows="2" placeholder="Ex: Version variant cover, état Mint, lu en VO..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-400"></textarea>
+                </div>
+
+                <!-- Gestion de la Cover du numéro -->
+                <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-4 space-y-3">
+                    <label class="block text-xs font-semibold text-emerald-400 uppercase tracking-wider">Cover du numéro (optionnelle)</label>
+                    <div class="flex items-start gap-4">
+                        <div class="w-16 h-24 rounded-lg bg-slate-900 border border-slate-700 overflow-hidden shrink-0 flex items-center justify-center">
+                            <img id="iCoverPreview" src="" alt="Aperçu cover numéro" class="w-full h-full object-cover hidden">
+                            <span id="iCoverPlaceholder" class="text-[10px] text-slate-500 text-center px-1">Aucune cover</span>
+                        </div>
+                        <div class="flex-1 space-y-2">
+                            <input type="url" id="iCoverUrl" placeholder="Coller une URL d'image (https://...)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-emerald-400">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs text-slate-200 cursor-pointer transition">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                                    Importer depuis mon PC
+                                    <input type="file" id="iCoverFile" accept="image/*" class="hidden">
+                                </label>
+                                <button type="button" id="iCoverClear" class="text-xs text-red-400 hover:underline cursor-pointer hidden">Retirer la cover</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <label class="inline-flex items-center gap-2 text-sm text-slate-200 cursor-pointer">
+                    <input type="checkbox" id="iRead" class="issue-check appearance-none w-4 h-4 rounded border border-slate-500 bg-transparent cursor-pointer">
+                    Marquer ce numéro comme lu
+                </label>
+
+                <div class="flex justify-end gap-3 pt-2">
+                    <button type="button" onclick="closeModal('issueModal')" class="px-4 py-2 text-sm text-slate-300 hover:text-white cursor-pointer">Annuler</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-semibold text-sm cursor-pointer">Enregistrer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════════════════ -->
+    <!-- MODALE : PLAGE DE NUMÉROS                                          -->
+    <!-- ══════════════════════════════════════════════════════════════════ -->
+    <div id="rangeModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div class="modal-panel bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-md p-6 shadow-2xl">
+            <h2 class="font-display text-2xl font-bold text-white">Générer une plage de numéros</h2>
+            <p id="rangeSeriesName" class="text-xs text-cyan-400 mt-0.5 mb-4 truncate"></p>
+            <form id="rangeForm" class="space-y-4">
+                <input type="hidden" id="rSeriesId">
+                <div class="grid grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Préfixe</label>
+                        <input type="text" id="rPrefix" value="#" placeholder="Ex: #, Tome " class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-400">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">De</label>
+                        <input type="number" id="rStart" value="1" min="0" max="999" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-400">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">À</label>
+                        <input type="number" id="rEnd" value="10" min="0" max="999" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-400">
+                    </div>
+                </div>
+                <p class="text-[11px] text-slate-400">Les labels déjà existants dans la série ne seront pas dupliqués. Maximum 300 numéros par génération.</p>
+                <div class="flex justify-end gap-3 pt-2">
+                    <button type="button" onclick="closeModal('rangeModal')" class="px-4 py-2 text-sm text-slate-300 hover:text-white cursor-pointer">Annuler</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-sm cursor-pointer">Générer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════════════════ -->
+    <!-- MODALE : LIGHTBOX COVER PLEIN ÉCRAN                                -->
+    <!-- ══════════════════════════════════════════════════════════════════ -->
+    <div id="lightboxModal" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 bg-black/92 backdrop-blur-md" onclick="closeModal('lightboxModal')">
+        <div class="relative max-w-3xl w-full flex flex-col items-center gap-3" onclick="event.stopPropagation()">
+            <button type="button" onclick="closeModal('lightboxModal')" class="self-end px-3 py-1.5 rounded-full bg-slate-800 hover:bg-slate-700 text-white text-sm font-medium cursor-pointer">Fermer ✕</button>
+            <img id="lightboxImg" src="" alt="Cover en grand" class="max-h-[78vh] max-w-full rounded-xl shadow-2xl border border-slate-700 object-contain bg-slate-950">
+            <p id="lightboxCaption" class="text-sm text-slate-200 font-medium text-center"></p>
+        </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════════════════ -->
+    <!-- MODALE : CONFIRMATION                                              -->
+    <!-- ══════════════════════════════════════════════════════════════════ -->
+    <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div class="modal-panel bg-slate-900 border border-red-500/40 rounded-2xl w-full max-w-md p-6 shadow-2xl">
+            <h3 id="confirmTitle" class="font-display text-2xl font-bold text-white mb-2">Confirmer</h3>
+            <p id="confirmDesc" class="text-sm text-slate-400 mb-6"></p>
+            <div class="flex justify-end gap-3">
+                <button type="button" onclick="closeModal('confirmModal')" class="px-4 py-2 text-sm text-slate-300 hover:text-white cursor-pointer">Annuler</button>
+                <button type="button" id="btnDoConfirm" class="px-5 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white font-semibold text-sm cursor-pointer">Confirmer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="fixed bottom-5 right-5 z-[70] hidden items-center gap-2.5 bg-slate-900 border border-slate-700 text-white text-xs sm:text-sm font-medium px-4 py-3 rounded-xl shadow-2xl">
+        <span id="toastDot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+        <span id="toastText"></span>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════════════════ -->
+    <!-- LOGIQUE JAVASCRIPT (100% VANILLA, ESCAPE HTML, COMPRESSION CANVAS) -->
+    <!-- ══════════════════════════════════════════════════════════════════ -->
+    <script>
+        const STORAGE_KEY = 'archive_comics_tf_gijoe_v2';
+
+        // Définition des 6 éditeurs / ères avec accents néon dédiés
+        const ERAS = [
+            {
+                id: 'marvel',
+                label: 'Marvel Era',
+                years: '1982–1994',
+                accent: '#ef4444',
+                tabActive: 'bg-red-500/20 text-red-300 border-red-500/60 shadow-red-500/15',
+                headerBorder: 'border-red-500/40',
+                badge: 'bg-red-500/15 text-red-300 border-red-500/40',
+                bar: 'from-red-500 to-orange-400'
+            },
+            {
+                id: 'dreamwave',
+                label: 'Dreamwave Era',
+                years: '2002–2004',
+                accent: '#06b6d4',
+                tabActive: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/60 shadow-cyan-500/15',
+                headerBorder: 'border-cyan-500/40',
+                badge: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/40',
+                bar: 'from-cyan-400 to-sky-500'
+            },
+            {
+                id: 'ddp',
+                label: 'DDP Era',
+                years: '2001–2008',
+                accent: '#f59e0b',
+                tabActive: 'bg-amber-500/20 text-amber-300 border-amber-500/60 shadow-amber-500/15',
+                headerBorder: 'border-amber-500/40',
+                badge: 'bg-amber-500/15 text-amber-300 border-amber-500/40',
+                bar: 'from-amber-400 to-yellow-500'
+            },
+            {
+                id: 'idw',
+                label: 'IDW Era',
+                years: '2005–2022',
+                accent: '#a855f7',
+                tabActive: 'bg-violet-500/20 text-violet-300 border-violet-500/60 shadow-violet-500/15',
+                headerBorder: 'border-violet-500/40',
+                badge: 'bg-violet-500/15 text-violet-300 border-violet-500/40',
+                bar: 'from-violet-500 to-fuchsia-500'
+            },
+            {
+                id: 'skybound',
+                label: 'Skybound',
+                years: '2023–2026+',
+                accent: '#10b981',
+                tabActive: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/60 shadow-emerald-500/15',
+                headerBorder: 'border-emerald-500/40',
+                badge: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40',
+                bar: 'from-emerald-400 to-teal-400'
+            },
+            {
+                id: 'mangas',
+                label: 'Mangas',
+                years: '1985–Présent',
+                accent: '#ec4899',
+                tabActive: 'bg-pink-500/20 text-pink-300 border-pink-500/60 shadow-pink-500/15',
+                headerBorder: 'border-pink-500/40',
+                badge: 'bg-pink-500/15 text-pink-300 border-pink-500/40',
+                bar: 'from-pink-500 to-rose-400'
+            }
+        ];
+
+        function getEraMeta(eraId) {
+            return ERAS.find(e => e.id === eraId) || ERAS[0];
+        }
+
+        function uid(prefix = 'id') {
+            return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+        }
+
+        // Sécurisation XSS / HTML
+        function esc(str) {
+            return String(str ?? '').replace(/[&<>"']/g, ch => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[ch]));
+        }
+
+        // Catalogue par défaut (avec Action Force Palitoy en 1re position de Marvel Era)
+        function getDefaultData() {
+            return [
+                // ── MARVEL ERA ──
+                {
+                    id: 'af-palitoy-origins',
+                    era: 'marvel',
+                    title: 'Action Force (Palitoy / IPC) — Origins (1982–1986)',
+                    universe: 'G.I. Joe',
+                    year: '1982–1986',
+                    badge: 'ORIGINS',
+                    notes: 'Les origines britanniques d’Action Force : mini-comics Palitoy, hebdomadaire Battle Action Force, Baron Ironblood & Red Shadows jusqu’à la transition vers Cobra.',
+                    cover: '',
+                    issues: [
+                        { id: 'af_1', label: 'Palitoy Mini #1', title: 'Premiers assauts (1982)', note: 'Mini-comic inclus dans les boîtes', cover: '', read: false },
+                        { id: 'af_2', label: 'Battle AF #1', title: 'Début de la série hebdomadaire (1983)', note: '', cover: '', read: false },
+                        { id: 'af_3', label: 'Battle AF #2', title: 'Introduction du Baron Ironblood', note: '', cover: '', read: false },
+                        { id: 'af_4', label: 'Annual 1984', title: 'Spécial Battle Action Force', note: '', cover: '', read: false },
+                        { id: 'af_5', label: 'Annual 1985', title: 'La chute des Red Shadows', note: '', cover: '', read: false },
+                        { id: 'af_6', label: 'Special 1986', title: 'Transition vers Cobra / G.I. Joe', note: '', cover: '', read: false }
+                    ]
+                },
+                {
+                    id: 'tf-marvel-us',
+                    era: 'marvel',
+                    title: 'The Transformers (Marvel US)',
+                    universe: 'Transformers',
+                    year: '1984–1991',
+                    badge: 'ESSENTIEL',
+                    notes: 'La série fondatrice américaine (#1 à #80). Utilisez "+ Plage de numéros" pour ajouter les numéros manquants.',
+                    cover: '',
+                    issues: [
+                        { id: 'tf_us_1', label: '#1', title: 'The Transformers (Crash de l’Arche)', note: '', cover: '', read: false },
+                        { id: 'tf_us_5', label: '#5', title: 'The New Order (Shockwave)', note: '', cover: '', read: false },
+                        { id: 'tf_us_8', label: '#8', title: 'Apparition des Dinobots', note: '', cover: '', read: false },
+                        { id: 'tf_us_24', label: '#24', title: 'Afterdeath', note: '', cover: '', read: false },
+                        { id: 'tf_us_75', label: '#75', title: 'On the Edge of Extinction (Unicron)', note: '', cover: '', read: false },
+                        { id: 'tf_us_80', label: '#80', title: 'End of the Road!', note: 'Final Marvel US', cover: '', read: false }
+                    ]
+                },
+                {
+                    id: 'gijoe-marvel-arah',
+                    era: 'marvel',
+                    title: 'G.I. Joe: A Real American Hero (Marvel)',
+                    universe: 'G.I. Joe',
+                    year: '1982–1994',
+                    badge: 'ESSENTIEL',
+                    notes: 'Le run légendaire de Larry Hama (#1 à #155).',
+                    cover: '',
+                    issues: [
+                        { id: 'gj_m_1', label: '#1', title: 'Operation: Lady Doomsday', note: '', cover: '', read: false },
+                        { id: 'gj_m_21', label: '#21', title: 'Silent Interlude', note: 'Numéro muet culte (Snake Eyes)', cover: '', read: false },
+                        { id: 'gj_m_26', label: '#26', title: 'Origines de Snake Eyes (1/2)', note: '', cover: '', read: false },
+                        { id: 'gj_m_27', label: '#27', title: 'Origines de Snake Eyes (2/2)', note: '', cover: '', read: false },
+                        { id: 'gj_m_155', label: '#155', title: 'Final historique Marvel', note: '', cover: '', read: false }
+                    ]
+                },
+                {
+                    id: 'marvel-crossover-1987',
+                    era: 'marvel',
+                    title: 'G.I. Joe and the Transformers (1987)',
+                    universe: 'Crossover',
+                    year: '1987',
+                    badge: 'CULTE',
+                    notes: 'Premier crossover officiel entre les deux univers chez Marvel.',
+                    cover: '',
+                    issues: [
+                        { id: 'mx_1', label: '#1', title: 'Partie 1', note: '', cover: '', read: false },
+                        { id: 'mx_2', label: '#2', title: 'Partie 2', note: '', cover: '', read: false },
+                        { id: 'mx_3', label: '#3', title: 'Partie 3', note: '', cover: '', read: false },
+                        { id: 'mx_4', label: '#4', title: 'Partie 4', note: '', cover: '', read: false }
+                    ]
+                },
+                // ── DREAMWAVE ERA ──
+                {
+                    id: 'dw-war-within',
+                    era: 'dreamwave',
+                    title: 'Transformers: The War Within',
+                    universe: 'Transformers',
+                    year: '2002–2003',
+                    badge: 'ESSENTIEL',
+                    notes: 'Simon Furman & Don Figueroa racontent les débuts de la guerre sur Cybertron.',
+                    cover: '',
+                    issues: [
+                        { id: 'dw_1', label: '#1', title: 'Début sur Cybertron', note: '', cover: '', read: false },
+                        { id: 'dw_2', label: '#2', title: 'Ascension d’Optimus Prime', note: '', cover: '', read: false },
+                        { id: 'dw_3', label: '#3', title: 'Conflit ouvert', note: '', cover: '', read: false }
+                    ]
+                },
+                // ── DDP ERA ──
+                {
+                    id: 'ddp-vs-tf',
+                    era: 'ddp',
+                    title: 'G.I. Joe vs. The Transformers (Devil’s Due)',
+                    universe: 'Crossover',
+                    year: '2003–2004',
+                    badge: 'CULTE',
+                    notes: 'Cobra reprogramme les Transformers dès leur réveil sur Terre.',
+                    cover: '',
+                    issues: [
+                        { id: 'ddp_1', label: '#1', title: 'Réveil sous contrôle Cobra', note: '', cover: '', read: false },
+                        { id: 'ddp_2', label: '#2', title: 'Première bataille', note: '', cover: '', read: false }
+                    ]
+                },
+                // ── IDW ERA ──
+                {
+                    id: 'idw-mtmte',
+                    era: 'idw',
+                    title: 'Transformers: More Than Meets The Eye (MTMTE)',
+                    universe: 'Transformers',
+                    year: '2012–2016',
+                    badge: 'CHEF-D’ŒUVRE',
+                    notes: 'Le space-opera incontournable de James Roberts à bord du vaisseau Lost Light.',
+                    cover: '',
+                    issues: [
+                        { id: 'idw_m_1', label: '#1', title: 'Liars, A to D', note: '', cover: '', read: false },
+                        { id: 'idw_m_6', label: '#6', title: 'Shadowplay (Prélude)', note: '', cover: '', read: false }
+                    ]
+                },
+                // ── SKYBOUND ──
+                {
+                    id: 'sky-tf-energon',
+                    era: 'skybound',
+                    title: 'Transformers (Energon Universe)',
+                    universe: 'Transformers',
+                    year: '2023–2026+',
+                    badge: 'NOUVEAU',
+                    notes: 'Le relaunch explosif de Daniel Warren Johnson chez Skybound.',
+                    cover: '',
+                    issues: [
+                        { id: 'sky_tf_1', label: '#1', title: 'Arc 1 — Partie 1', note: '', cover: '', read: false },
+                        { id: 'sky_tf_2', label: '#2', title: 'Arc 1 — Partie 2', note: '', cover: '', read: false },
+                        { id: 'sky_tf_3', label: '#3', title: 'Arc 1 — Partie 3', note: '', cover: '', read: false }
+                    ]
+                },
+                // ── MANGAS ──
+                {
+                    id: 'manga-tf-g1',
+                    era: 'mangas',
+                    title: 'Transformers: The Manga (TV Magazine / G1)',
+                    universe: 'Manga',
+                    year: '1985–1992',
+                    badge: 'JAPON',
+                    notes: 'Les mangas officiels japonais G1, Headmasters, Masterforce et Victory.',
+                    cover: '',
+                    issues: [
+                        { id: 'mg_1', label: 'Vol. 1', title: 'G1 & Headmasters', note: '', cover: '', read: false },
+                        { id: 'mg_2', label: 'Vol. 2', title: 'Super-God Masterforce', note: '', cover: '', read: false },
+                        { id: 'mg_3', label: 'Vol. 3', title: 'Victory & Zone', note: '', cover: '', read: false }
+                    ]
+                }
+            ];
+        }
+
+        // État applicatif
+        let seriesList = [];
+        let activeEra = 'all';
+        let statusFilter = 'all';
+        let expandedSeries = new Set(['af-palitoy-origins']);
+        let pendingConfirm = null;
+
+        // État temporaire pour les covers dans les modales
+        let tempSeriesCover = '';
+        let tempIssueCover = '';
+
+        // Chargement & Sauvegarde localStorage
+        function loadData() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed)) {
+                        seriesList = parsed;
+                        return;
+                    }
+                }
+            } catch (e) {
+                console.warn('Erreur lecture localStorage:', e);
+            }
+            seriesList = getDefaultData();
+        }
+
+        function saveData() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(seriesList));
+            } catch (e) {
+                showToast('Espace localStorage saturé — essayez des covers plus légères ou des URLs.', 'red');
+            }
+        }
+
+        // Compression d'image locale via Canvas vers Data URL base64 légère
+        function compressImageFile(file, maxWidth = 420, quality = 0.78) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onerror = () => reject(new Error('Impossible de lire le fichier'));
+                reader.onload = ev => {
+                    const img = new Image();
+                    img.onerror = () => reject(new Error('Image invalide'));
+                    img.onload = () => {
+                        let w = img.width;
+                        let h = img.height;
+                        if (w > maxWidth) {
+                            h = Math.round((h * maxWidth) / w);
+                            w = maxWidth;
+                        }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = w;
+                        canvas.height = h;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, w, h);
+                        resolve(canvas.toDataURL('image/jpeg', quality));
+                    };
+                    img.src = ev.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // Helpers Modales & Toast
+        window.openModal = id => {
+            const el = document.getElementById(id);
+            el.classList.remove('hidden');
+            el.classList.add('flex');
+        };
+        window.closeModal = id => {
+            const el = document.getElementById(id);
+            el.classList.add('hidden');
+            el.classList.remove('flex');
+        };
+
+        let toastTimer = null;
+        function showToast(msg, color = 'emerald') {
+            const toast = document.getElementById('toast');
+            const dot = document.getElementById('toastDot');
+            document.getElementById('toastText').textContent = msg;
+            dot.className = 'w-2 h-2 rounded-full ' + (
+                color === 'red' ? 'bg-red-500' : color === 'cyan' ? 'bg-cyan-400' : color === 'amber' ? 'bg-amber-400' : 'bg-emerald-400'
+            );
+            toast.classList.remove('hidden');
+            toast.classList.add('flex');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+                toast.classList.remove('flex');
+            }, 2800);
+        }
+
+        window.openLightbox = (src, caption) => {
+            if (!src) return;
+            document.getElementById('lightboxImg').src = src;
+            document.getElementById('lightboxCaption').textContent = caption || '';
+            openModal('lightboxModal');
+        };
+
+        // Mise à jour aperçu cover dans les modales
+        function syncCoverPreview(src, imgId, placeholderId, clearBtnId) {
+            const img = document.getElementById(imgId);
+            const ph = document.getElementById(placeholderId);
+            const clr = document.getElementById(clearBtnId);
+            if (src) {
+                img.src = src;
+                img.classList.remove('hidden');
+                ph.classList.add('hidden');
+                clr.classList.remove('hidden');
+            } else {
+                img.src = '';
+                img.classList.add('hidden');
+                ph.classList.remove('hidden');
+                clr.classList.add('hidden');
+            }
+        }
+
+        // Rendu des onglets d'ères
+        function renderTabs() {
+            const container = document.getElementById('eraTabs');
+            const counts = { all: seriesList.length };
+            ERAS.forEach(e => { counts[e.id] = seriesList.filter(s => s.era === e.id).length; });
+
+            const allBtn = `
+                <button onclick="setEra('all')" class="shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer ${
+                    activeEra === 'all'
+                        ? 'bg-slate-100 text-slate-950 border-white shadow-md'
+                        : 'bg-slate-900 text-slate-300 border-slate-800 hover:border-slate-600 hover:text-white'
+                }">
+                    Toutes les ères
+                    <span class="px-1.5 py-0.5 rounded-md text-[10px] ${activeEra === 'all' ? 'bg-slate-950/15' : 'bg-slate-800 text-slate-400'}">${counts.all}</span>
+                </button>
+            `;
+
+            const eraBtns = ERAS.map(e => {
+                const isActive = activeEra === e.id;
+                return `
+                    <button onclick="setEra('${e.id}')" class="shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer ${
+                        isActive
+                            ? e.tabActive + ' shadow-md'
+                            : 'bg-slate-900 text-slate-300 border-slate-800 hover:border-slate-600 hover:text-white'
+                    }">
+                        <span class="w-2 h-2 rounded-full" style="background-color:${e.accent}"></span>
+                        ${esc(e.label)}
+                        <span class="px-1.5 py-0.5 rounded-md text-[10px] bg-slate-950/40 text-slate-300">${counts[e.id] || 0}</span>
+                    </button>
+                `;
+            }).join('');
+
+            container.innerHTML = allBtn + eraBtns;
+        }
+
+        // Rendu des boutons de statut
+        function renderStatusButtons() {
+            document.querySelectorAll('.status-btn').forEach(btn => {
+                const active = btn.dataset.status === statusFilter;
+                btn.className = 'status-btn px-3 py-1.5 rounded-lg transition cursor-pointer ' + (
+                    active ? 'bg-slate-700 text-white font-semibold' : 'text-slate-400 hover:text-white'
+                );
+            });
+        }
+
+        // Statistiques globales
+        function updateGlobalStats() {
+            let totalIssues = 0;
+            let readIssues = 0;
+            let completedSeries = 0;
+
+            seriesList.forEach(s => {
+                const len = s.issues.length;
+                const rd = s.issues.filter(i => i.read).length;
+                totalIssues += len;
+                readIssues += rd;
+                if (len > 0 && rd === len) completedSeries++;
+            });
+
+            const pct = totalIssues ? Math.round((readIssues / totalIssues) * 100) : 0;
+            document.getElementById('statIssues').textContent = `${readIssues} / ${totalIssues}`;
+            document.getElementById('statSeries').textContent = `${completedSeries} / ${seriesList.length}`;
+            document.getElementById('statPercent').textContent = `${pct}%`;
+            document.getElementById('globalProgressBar').style.width = `${pct}%`;
+        }
+
+        // Rendu principal groupé par ère
+        function render() {
+            renderTabs();
+            renderStatusButtons();
+            updateGlobalStats();
+
+            const query = document.getElementById('searchInput').value.trim().toLowerCase();
+            const container = document.getElementById('contentContainer');
+            const emptyState = document.getElementById('emptyState');
+            container.innerHTML = '';
+
+            let totalRenderedSeries = 0;
+
+            ERAS.forEach(era => {
+                if (activeEra !== 'all' && activeEra !== era.id) return;
+
+                const matchingSeries = seriesList
+                    .filter(s => s.era === era.id)
+                    .map(s => {
+                        // Filtrage des numéros si recherche ou filtre de statut actif
+                        const seriesTextMatch = !query || `${s.title} ${s.universe} ${s.year} ${s.notes} ${s.badge}`.toLowerCase().includes(query);
+
+                        const visibleIssues = s.issues.filter(iss => {
+                            if (statusFilter === 'read' && !iss.read) return false;
+                            if (statusFilter === 'unread' && iss.read) return false;
+                            if (query && !seriesTextMatch) {
+                                return `${iss.label} ${iss.title} ${iss.note}`.toLowerCase().includes(query);
+                            }
+                            return true;
+                        });
+
+                        // Décider si la série doit être affichée
+                        if (statusFilter === 'read' && visibleIssues.length === 0) return null;
+                        if (statusFilter === 'unread' && visibleIssues.length === 0 && s.issues.length > 0) return null;
+                        if (query && !seriesTextMatch && visibleIssues.length === 0) return null;
+
+                        return { series: s, visibleIssues };
+                    })
+                    .filter(Boolean);
+
+                if (matchingSeries.length === 0 && (query || statusFilter !== 'all')) return;
+                if (matchingSeries.length === 0 && activeEra === 'all') return;
+
+                totalRenderedSeries += matchingSeries.length;
+
+                const section = document.createElement('section');
+                section.className = 'space-y-4';
+
+                // En-tête de section Éditeur / Ère
+                section.innerHTML = `
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b ${era.headerBorder}">
+                        <div class="flex items-center gap-3">
+                            <span class="w-3 h-3 rounded-full shadow-lg" style="background-color:${era.accent}; box-shadow: 0 0 12px ${era.accent}"></span>
+                            <h2 class="font-display text-2xl sm:text-3xl font-bold text-white tracking-wide">${esc(era.label)}</h2>
+                            <span class="text-xs font-medium text-slate-400 px-2 py-0.5 rounded-md bg-slate-900 border border-slate-800">${esc(era.years)}</span>
+                        </div>
+                        <button onclick="openAddSeriesInEra('${era.id}')" class="text-xs font-semibold px-3 py-1.5 rounded-lg border ${era.badge} hover:opacity-90 transition cursor-pointer">
+                            + Ajouter dans ${esc(era.label)}
+                        </button>
+                    </div>
+                `;
+
+                if (matchingSeries.length === 0) {
+                    section.innerHTML += `
+                        <div class="text-center py-8 bg-slate-900/40 border border-dashed border-slate-800 rounded-2xl text-xs text-slate-400">
+                            Aucune série dans ${esc(era.label)}. Cliquez sur « + Ajouter » pour commencer.
+                        </div>
+                    `;
+                } else {
+                    const cardsWrap = document.createElement('div');
+                    cardsWrap.className = 'space-y-3.5';
+
+                    matchingSeries.forEach(({ series: s, visibleIssues }) => {
+                        const isOpen = expandedSeries.has(s.id);
+                        const total = s.issues.length;
+                        const read = s.issues.filter(i => i.read).length;
+                        const pct = total ? Math.round((read / total) * 100) : 0;
+
+                        const card = document.createElement('article');
+                        card.className = `rounded-2xl border overflow-hidden transition-colors ${
+                            isOpen ? 'bg-slate-900/95 border-slate-600 shadow-xl' : 'bg-slate-900/75 border-slate-800 hover:border-slate-700'
+                        }`;
+
+                        const coverHtml = s.cover
+                            ? `<img src="${esc(s.cover)}" alt="Cover ${esc(s.title)}" onclick="event.stopPropagation(); openLightbox('${esc(s.cover)}', '${esc(s.title)}')" class="w-12 h-18 sm:w-14 sm:h-20 rounded-lg object-cover border border-slate-700 shrink-0 cursor-zoom-in hover:scale-105 transition">`
+                            : `<div class="w-12 h-16 sm:w-14 sm:h-20 rounded-lg bg-slate-950 border border-slate-800 flex items-center justify-center text-[9px] text-slate-500 text-center px-1 shrink-0 font-medium">NO<br>COVER</div>`;
+
+                        card.innerHTML = `
+                            <!-- En-tête accordéon -->
+                            <div class="p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4 cursor-pointer select-none" onclick="toggleSeries('${s.id}')">
+                                <div class="flex items-start gap-3.5 min-w-0 flex-1">
+                                    ${coverHtml}
+                                    <div class="min-w-0 flex-1">
+                                        <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                                            <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md border ${era.badge}">${esc(era.label)}</span>
+                                            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-slate-950 border border-slate-700 text-slate-300">${esc(s.universe)}</span>
+                                            ${s.year ? `<span class="text-[11px] text-slate-400 font-medium">${esc(s.year)}</span>` : ''}
+                                            ${s.badge ? `<span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-amber-500/20 border border-amber-400/50 text-amber-300">${esc(s.badge)}</span>` : ''}
+                                        </div>
+                                        <h3 class="font-grotesk text-base sm:text-lg font-bold text-white leading-snug">${esc(s.title)}</h3>
+                                        ${s.notes ? `<p class="text-xs text-slate-400 mt-1 line-clamp-2">${esc(s.notes)}</p>` : ''}
+                                    </div>
+                                </div>
+
+                                <div class="flex items-center gap-4 shrink-0">
+                                    <!-- Progression locale -->
+                                    <div class="w-36 sm:w-40">
+                                        <div class="flex items-center justify-between text-[11px] font-semibold mb-1">
+                                            <span class="text-slate-300">${read} / ${total} lus</span>
+                                            <span class="${pct === 100 && total > 0 ? 'text-emerald-400' : 'text-slate-300'}">${pct}%</span>
+                                        </div>
+                                        <div class="w-full h-2 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
+                                            <div class="h-full rounded-full bg-gradient-to-r ${pct === 100 && total > 0 ? 'from-emerald-400 to-emerald-500' : era.bar} transition-all duration-300" style="width:${pct}%"></div>
+                                        </div>
+                                    </div>
+                                    <div class="w-8 h-8 rounded-lg bg-slate-950 border border-slate-800 flex items-center justify-center text-slate-300 transition-transform duration-200 ${isOpen ? 'rotate-180 text-white border-slate-600' : ''}">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Contenu déplié -->
+                            ${isOpen ? `
+                                <div class="border-t border-slate-800 bg-slate-950/60 p-4 sm:p-5 space-y-4">
+                                    <!-- Barre d'outils de la série -->
+                                    <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800/80">
+                                        <div class="flex flex-wrap items-center gap-2">
+                                            <button onclick="openIssueModal('${s.id}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 text-xs font-semibold transition cursor-pointer">
+                                                + Ajouter un numéro
+                                            </button>
+                                            <button onclick="openRangeModal('${s.id}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-cyan-300 text-xs font-semibold transition cursor-pointer">
+                                                + Plage de numéros
+                                            </button>
+                                            <button onclick="markAllIssues('${s.id}', true)" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 text-xs transition cursor-pointer">Tout cocher</button>
+                                            <button onclick="markAllIssues('${s.id}', false)" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-400 text-xs transition cursor-pointer">Tout décocher</button>
+                                        </div>
+                                        <div class="flex items-center gap-2">
+                                            <button onclick="openEditSeries('${s.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 text-xs transition cursor-pointer">Éditer la série</button>
+                                            <button onclick="confirmDeleteSeries('${s.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-red-950/60 border border-slate-700 hover:border-red-500/50 text-red-400 text-xs transition cursor-pointer">Supprimer</button>
+                                        </div>
+                                    </div>
+
+                                    <!-- Liste des numéros -->
+                                    ${visibleIssues.length === 0 ? `
+                                        <p class="text-center text-xs text-slate-500 py-6">Aucun numéro affiché. Cliquez sur « + Ajouter un numéro » ou « + Plage de numéros ».</p>
+                                    ` : `
+                                        <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                                            ${visibleIssues.map(iss => {
+                                                const caption = `${s.title} — ${iss.label}${iss.title ? ' : ' + iss.title : ''}`;
+                                                const thumb = iss.cover
+                                                    ? `<img src="${esc(iss.cover)}" alt="Cover ${esc(iss.label)}" onclick="openLightbox('${esc(iss.cover)}', '${esc(caption)}')" class="w-10 h-14 rounded-md object-cover border border-slate-700 shrink-0 cursor-zoom-in hover:scale-105 transition">`
+                                                    : `<div onclick="openIssueModal('${s.id}', '${iss.id}')" title="Ajouter une cover" class="w-10 h-14 rounded-md bg-slate-950 border border-dashed border-slate-700 hover:border-cyan-400 flex items-center justify-center text-[8px] text-slate-500 hover:text-cyan-400 text-center shrink-0 cursor-pointer transition">+Cover</div>`;
+                                                return `
+                                                    <div class="flex items-center gap-3 p-2.5 rounded-xl border transition ${
+                                                        iss.read ? 'bg-emerald-500/10 border-emerald-500/35' : 'bg-slate-900/90 border-slate-800 hover:border-slate-600'
+                                                    }">
+                                                        <input type="checkbox" ${iss.read ? 'checked' : ''} onchange="toggleIssue('${s.id}', '${iss.id}')" class="issue-check appearance-none w-5 h-5 rounded-md border border-slate-500 bg-transparent shrink-0 cursor-pointer transition">
+                                                        ${thumb}
+                                                        <div class="flex-1 min-w-0">
+                                                            <div class="flex items-baseline gap-2">
+                                                                <span class="text-xs font-bold ${iss.read ? 'line-through text-emerald-300' : 'text-white'}">${esc(iss.label)}</span>
+                                                                ${iss.title ? `<span class="text-xs text-slate-300 truncate">${esc(iss.title)}</span>` : ''}
+                                                            </div>
+                                                            ${iss.note ? `<p class="text-[11px] text-slate-400 mt-0.5 line-clamp-1">${esc(iss.note)}</p>` : ''}
+                                                        </div>
+                                                        <div class="flex items-center gap-1 shrink-0">
+                                                            <button onclick="openIssueModal('${s.id}', '${iss.id}')" title="Éditer numéro / cover" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition cursor-pointer">
+                                                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                                                            </button>
+                                                            <button onclick="deleteIssue('${s.id}', '${iss.id}')" title="Supprimer ce numéro" class="p-1.5 rounded-lg text-slate-400 hover:text-red-400 hover:bg-red-950/50 transition cursor-pointer">
+                                                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                `;
+                                            }).join('')}
+                                        </div>
+                                    `}
+                                </div>
+                            ` : ''}
+                        `;
+                        cardsWrap.appendChild(card);
+                    });
+
+                    section.appendChild(cardsWrap);
+                }
+
+                container.appendChild(section);
+            });
+
+            emptyState.classList.toggle('hidden', totalRenderedSeries > 0 || (activeEra !== 'all' && !query && statusFilter === 'all'));
+        }
+
+        // Actions exposées au DOM
+        window.setEra = eraId => {
+            activeEra = eraId;
+            render();
+        };
+
+        window.toggleSeries = id => {
+            if (expandedSeries.has(id)) expandedSeries.delete(id);
+            else expandedSeries.add(id);
+            render();
+        };
+
+        window.toggleIssue = (seriesId, issueId) => {
+            const s = seriesList.find(x => x.id === seriesId);
+            const iss = s?.issues.find(i => i.id === issueId);
+            if (!iss) return;
+            iss.read = !iss.read;
+            saveData();
+            render();
+        };
+
+        window.markAllIssues = (seriesId, readState) => {
+            const s = seriesList.find(x => x.id === seriesId);
+            if (!s) return;
+            s.issues.forEach(i => { i.read = readState; });
+            saveData();
+            render();
+            showToast(readState ? 'Tous les numéros marqués lus !' : 'Tous les numéros décochés.', readState ? 'emerald' : 'amber');
+        };
+
+        window.deleteIssue = (seriesId, issueId) => {
+            const s = seriesList.find(x => x.id === seriesId);
+            if (!s) return;
+            s.issues = s.issues.filter(i => i.id !== issueId);
+            saveData();
+            render();
+            showToast('Numéro supprimé.', 'red');
+        };
+
+        window.openAddSeriesInEra = eraId => {
+            document.getElementById('seriesModalTitle').textContent = 'Ajouter une série / omnibus';
+            document.getElementById('sEditId').value = '';
+            document.getElementById('seriesForm').reset();
+            document.getElementById('sEra').value = eraId || 'marvel';
+            tempSeriesCover = '';
+            syncCoverPreview('', 'sCoverPreview', 'sCoverPlaceholder', 'sCoverClear');
+            openModal('seriesModal');
+        };
+
+        window.openEditSeries = seriesId => {
+            const s = seriesList.find(x => x.id === seriesId);
+            if (!s) return;
+            document.getElementById('seriesModalTitle').textContent = 'Éditer la série';
+            document.getElementById('sEditId').value = s.id;
+            document.getElementById('sTitle').value = s.title;
+            document.getElementById('sEra').value = s.era;
+            document.getElementById('sUniverse').value = s.universe;
+            document.getElementById('sYear').value = s.year || '';
+            document.getElementById('sBadge').value = s.badge || '';
+            document.getElementById('sNotes').value = s.notes || '';
+            tempSeriesCover = s.cover || '';
+            document.getElementById('sCoverUrl').value = (s.cover && !s.cover.startsWith('data:')) ? s.cover : '';
+            syncCoverPreview(tempSeriesCover, 'sCoverPreview', 'sCoverPlaceholder', 'sCoverClear');
+            openModal('seriesModal');
+        };
+
+        window.confirmDeleteSeries = seriesId => {
+            const s = seriesList.find(x => x.id === seriesId);
+            if (!s) return;
+            document.getElementById('confirmTitle').textContent = 'Supprimer cette série ?';
+            document.getElementById('confirmDesc').textContent = `« ${s.title} » et ses ${s.issues.length} numéro(s) seront supprimés définitivement.`;
+            pendingConfirm = () => {
+                seriesList = seriesList.filter(x => x.id !== seriesId);
+                expandedSeries.delete(seriesId);
+                saveData();
+                render();
+                showToast('Série supprimée.', 'red');
+            };
+            openModal('confirmModal');
+        };
+
+        window.openIssueModal = (seriesId, issueId = '') => {
+            const s = seriesList.find(x => x.id === seriesId);
+            if (!s) return;
+            document.getElementById('iSeriesId').value = s.id;
+            document.getElementById('iEditId').value = issueId;
+            document.getElementById('issueModalSeriesName').textContent = s.title;
+
+            if (issueId) {
+                const iss = s.issues.find(i => i.id === issueId);
+                if (!iss) return;
+                document.getElementById('issueModalTitle').textContent = 'Éditer le numéro';
+                document.getElementById('iLabel').value = iss.label;
+                document.getElementById('iTitle').value = iss.title || '';
+                document.getElementById('iNote').value = iss.note || '';
+                document.getElementById('iRead').checked = !!iss.read;
+                tempIssueCover = iss.cover || '';
+                document.getElementById('iCoverUrl').value = (iss.cover && !iss.cover.startsWith('data:')) ? iss.cover : '';
+            } else {
+                document.getElementById('issueModalTitle').textContent = 'Ajouter un numéro';
+                document.getElementById('issueForm').reset();
+                document.getElementById('iRead').checked = false;
+                tempIssueCover = '';
+                document.getElementById('iCoverUrl').value = '';
+            }
+            syncCoverPreview(tempIssueCover, 'iCoverPreview', 'iCoverPlaceholder', 'iCoverClear');
+            openModal('issueModal');
+        };
+
+        window.openRangeModal = seriesId => {
+            const s = seriesList.find(x => x.id === seriesId);
+            if (!s) return;
+            document.getElementById('rSeriesId').value = s.id;
+            document.getElementById('rangeSeriesName').textContent = s.title;
+            openModal('rangeModal');
+        };
+
+        // Listeners Cover Série
+        document.getElementById('sCoverUrl').addEventListener('input', e => {
+            const val = e.target.value.trim();
+            tempSeriesCover = val;
+            syncCoverPreview(tempSeriesCover, 'sCoverPreview', 'sCoverPlaceholder', 'sCoverClear');
+        });
+        document.getElementById('sCoverFile').addEventListener('change', async e => {
+            const file = e.target.files[0];
+            if (!file) return;
+            try {
+                tempSeriesCover = await compressImageFile(file);
+                document.getElementById('sCoverUrl').value = '';
+                syncCoverPreview(tempSeriesCover, 'sCoverPreview', 'sCoverPlaceholder', 'sCoverClear');
+                showToast('Cover série importée !', 'cyan');
+            } catch (err) {
+                showToast('Erreur lors du chargement de l’image.', 'red');
+            }
+            e.target.value = '';
+        });
+        document.getElementById('sCoverClear').addEventListener('click', () => {
+            tempSeriesCover = '';
+            document.getElementById('sCoverUrl').value = '';
+            syncCoverPreview('', 'sCoverPreview', 'sCoverPlaceholder', 'sCoverClear');
+        });
+
+        // Listeners Cover Numéro
+        document.getElementById('iCoverUrl').addEventListener('input', e => {
+            const val = e.target.value.trim();
+            tempIssueCover = val;
+            syncCoverPreview(tempIssueCover, 'iCoverPreview', 'iCoverPlaceholder', 'iCoverClear');
+        });
+        document.getElementById('iCoverFile').addEventListener('change', async e => {
+            const file = e.target.files[0];
+            if (!file) return;
+            try {
+                tempIssueCover = await compressImageFile(file);
+                document.getElementById('iCoverUrl').value = '';
+                syncCoverPreview(tempIssueCover, 'iCoverPreview', 'iCoverPlaceholder', 'iCoverClear');
+                showToast('Cover numéro importée !', 'emerald');
+            } catch (err) {
+                showToast('Erreur lors du chargement de l’image.', 'red');
+            }
+            e.target.value = '';
+        });
+        document.getElementById('iCoverClear').addEventListener('click', () => {
+            tempIssueCover = '';
+            document.getElementById('iCoverUrl').value = '';
+            syncCoverPreview('', 'iCoverPreview', 'iCoverPlaceholder', 'iCoverClear');
+        });
+
+        // Soumission formulaire Série
+        document.getElementById('seriesForm').addEventListener('submit', e => {
+            e.preventDefault();
+            const editId = document.getElementById('sEditId').value;
+            const payload = {
+                title: document.getElementById('sTitle').value.trim(),
+                era: document.getElementById('sEra').value,
+                universe: document.getElementById('sUniverse').value,
+                year: document.getElementById('sYear').value.trim(),
+                badge: document.getElementById('sBadge').value.trim(),
+                notes: document.getElementById('sNotes').value.trim(),
+                cover: tempSeriesCover
+            };
+
+            if (editId) {
+                const s = seriesList.find(x => x.id === editId);
+                if (s) Object.assign(s, payload);
+                showToast('Série mise à jour !', 'cyan');
+            } else {
+                const newId = uid('series');
+                seriesList.push({ id: newId, ...payload, issues: [] });
+                expandedSeries.add(newId);
+                showToast('Nouvelle série ajoutée !', 'emerald');
+            }
+            saveData();
+            closeModal('seriesModal');
+            render();
+        });
+
+        // Soumission formulaire Numéro
+        document.getElementById('issueForm').addEventListener('submit', e => {
+            e.preventDefault();
+            const s = seriesList.find(x => x.id === document.getElementById('iSeriesId').value);
+            if (!s) return;
+            const editId = document.getElementById('iEditId').value;
+            const payload = {
+                label: document.getElementById('iLabel').value.trim(),
+                title: document.getElementById('iTitle').value.trim(),
+                note: document.getElementById('iNote').value.trim(),
+                cover: tempIssueCover,
+                read: document.getElementById('iRead').checked
+            };
+
+            if (editId) {
+                const iss = s.issues.find(i => i.id === editId);
+                if (iss) Object.assign(iss, payload);
+                showToast('Numéro mis à jour !', 'emerald');
+            } else {
+                s.issues.push({ id: uid('iss'), ...payload });
+                showToast('Numéro ajouté !', 'emerald');
+            }
+            expandedSeries.add(s.id);
+            saveData();
+            closeModal('issueModal');
+            render();
+        });
+
+        // Soumission formulaire Plage
+        document.getElementById('rangeForm').addEventListener('submit', e => {
+            e.preventDefault();
+            const s = seriesList.find(x => x.id === document.getElementById('rSeriesId').value);
+            if (!s) return;
+            const prefix = document.getElementById('rPrefix').value;
+            const start = parseInt(document.getElementById('rStart').value, 10);
+            const end = parseInt(document.getElementById('rEnd').value, 10);
+            if (isNaN(start) || isNaN(end) || end < start) {
+                showToast('Plage invalide.', 'red');
+                return;
+            }
+            const existing = new Set(s.issues.map(i => i.label.toLowerCase()));
+            const limit = Math.min(end, start + 299);
+            let added = 0;
+            for (let n = start; n <= limit; n++) {
+                const lbl = `${prefix}${n}`;
+                if (!existing.has(lbl.toLowerCase())) {
+                    s.issues.push({ id: uid('iss'), label: lbl, title: '', note: '', cover: '', read: false });
+                    added++;
+                }
+            }
+            expandedSeries.add(s.id);
+            saveData();
+            closeModal('rangeModal');
+            render();
+            showToast(`${added} numéro(s) généré(s) !`, 'cyan');
+        });
+
+        // Événements globaux
+        document.getElementById('btnAddSeries').addEventListener('click', () => {
+            openAddSeriesInEra(activeEra === 'all' ? 'marvel' : activeEra);
+        });
+
+        document.getElementById('searchInput').addEventListener('input', render);
+
+        document.querySelectorAll('.status-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                statusFilter = btn.dataset.status;
+                render();
+            });
+        });
+
+        document.getElementById('btnExpandAll').addEventListener('click', () => {
+            seriesList.forEach(s => expandedSeries.add(s.id));
+            render();
+        });
+        document.getElementById('btnCollapseAll').addEventListener('click', () => {
+            expandedSeries.clear();
+            render();
+        });
+
+        // Export JSON
+        document.getElementById('btnExportJSON').addEventListener('click', () => {
+            const blob = new Blob([JSON.stringify(seriesList, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `archive-comics-tf-gijoe-${new Date().toISOString().slice(0, 10)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Sauvegarde JSON téléchargée !', 'emerald');
+        });
+
+        // Import JSON
+        const importInput = document.getElementById('fileImportInput');
+        document.getElementById('btnImportJSON').addEventListener('click', () => importInput.click());
+        importInput.addEventListener('change', e => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = ev => {
+                try {
+                    const data = JSON.parse(ev.target.result);
+                    if (!Array.isArray(data)) throw new Error('Format non valide');
+                    seriesList = data;
+                    saveData();
+                    render();
+                    showToast('Archive JSON importée avec succès !', 'emerald');
+                } catch (err) {
+                    showToast('Fichier JSON invalide.', 'red');
+                }
+                importInput.value = '';
+            };
+            reader.readAsText(file);
+        });
+
+        // Réinitialisation
+        document.getElementById('btnResetAll').addEventListener('click', () => {
+            document.getElementById('confirmTitle').textContent = 'Réinitialiser toute l’archive ?';
+            document.getElementById('confirmDesc').textContent = 'Toutes vos séries personnalisées, numéros ajoutés, covers et cases cochées seront remplacés par le catalogue par défaut.';
+            pendingConfirm = () => {
+                seriesList = getDefaultData();
+                expandedSeries = new Set(['af-palitoy-origins']);
+                saveData();
+                render();
+                showToast('Archive réinitialisée.', 'amber');
+            };
+            openModal('confirmModal');
+        });
+
+        document.getElementById('btnDoConfirm').addEventListener('click', () => {
+            if (typeof pendingConfirm === 'function') pendingConfirm();
+            pendingConfirm = null;
+            closeModal('confirmModal');
+        });
+
+        // Fermeture Lightbox via Échap
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') {
+                closeModal('lightboxModal');
+            }
+        });
+
+        // Initialisation
+        loadData();
+        render();
+    </script>
+</body>
+</html>
