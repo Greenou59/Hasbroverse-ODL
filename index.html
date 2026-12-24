@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HasbroVerse Reading Order</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen antialiased selection:bg-violet-500/30">
+
+    <!-- Fond personnalisable -->
+    <div id="appBgLayer" class="fixed inset-0 -z-10 bg-cover bg-center bg-no-repeat opacity-25 pointer-events-none hidden"></div>
+    <div class="fixed inset-0 -z-10 bg-gradient-to-b from-slate-950/60 via-slate-950/90 to-slate-950 pointer-events-none"></div>
+
+    <!-- Header & Bannière principale -->
+    <header class="border-b border-slate-800/80 bg-slate-950/70 backdrop-blur-md sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-violet-500 to-cyan-500 flex items-center justify-center font-extrabold text-sm shadow-lg shadow-violet-500/20 shrink-0">HV</div>
+                <div class="min-w-0">
+                    <h1 id="appTitle" class="text-base sm:text-lg font-extrabold tracking-tight text-white truncate">HasbroVerse Reading Order</h1>
+                    <p id="appSubtitle" class="text-[11px] text-slate-400 truncate">Suivi de lecture & archive personnalisable</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 flex-wrap">
+                <div class="relative">
+                    <input id="searchInput" type="search" placeholder="Rechercher série, numéro, synopsis..." class="w-44 sm:w-64 bg-slate-900 border border-slate-700/80 rounded-xl pl-3 pr-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-violet-400">
+                </div>
+
+                <button id="toggleEditBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-900 hover:bg-slate-800 text-slate-200 transition cursor-pointer">
+                    Mode Édition
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Barre d'outils Admin (visible uniquement en Mode Édition) -->
+    <div id="adminToolbar" class="hidden border-b border-violet-500/30 bg-violet-950/40 backdrop-blur-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center gap-2 justify-between">
+            <div class="flex flex-wrap items-center gap-2">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-violet-300 mr-1">Admin</span>
+                <button type="button" onclick="openEraModal()" class="px-2.5 py-1.5 rounded-lg bg-violet-600 hover:bg-violet-500 text-white text-xs font-semibold transition cursor-pointer">+ Nouvelle ère</button>
+                <button type="button" onclick="openSeriesModal()" class="px-2.5 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-semibold transition cursor-pointer">+ Nouvelle série</button>
+                <button type="button" onclick="openAppearanceModal()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-100 text-xs font-semibold transition cursor-pointer">Apparence / Bannière</button>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="copyDefaultDataJS()" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition cursor-pointer">Copier DEFAULT_DATA (JS)</button>
+                <button type="button" onclick="exportJSON()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs font-medium transition cursor-pointer">Export JSON</button>
+                <label class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs font-medium transition cursor-pointer">
+                    Import JSON
+                    <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden">
+                </label>
+            </div>
+        </div>
+    </div>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+        <!-- Bannière globale optionnelle -->
+        <div id="globalBannerWrap" class="hidden w-full h-36 sm:h-48 rounded-2xl overflow-hidden border border-slate-800 shadow-xl">
+            <img id="globalBannerImg" src="" alt="Bannière" class="w-full h-full object-cover">
+        </div>
+
+        <!-- Statistiques globales -->
+        <section class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4">
+                <div class="text-[11px] font-medium text-slate-400">Numéros lus</div>
+                <div class="mt-1 flex items-baseline gap-1.5">
+                    <span id="statIssuesRead" class="text-2xl font-extrabold text-white">0</span>
+                    <span id="statIssuesTotal" class="text-xs font-semibold text-slate-500">/ 0</span>
+                </div>
+                <div class="mt-2 h-1.5 w-full bg-slate-800 rounded-full overflow-hidden">
+                    <div id="statIssuesBar" class="h-full bg-gradient-to-r from-violet-500 to-cyan-400 transition-all duration-300" style="width:0%"></div>
+                </div>
+            </div>
+
+            <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4">
+                <div class="text-[11px] font-medium text-slate-400">Séries terminées</div>
+                <div class="mt-1 flex items-baseline gap-1.5">
+                    <span id="statSeriesDone" class="text-2xl font-extrabold text-white">0</span>
+                    <span id="statSeriesTotal" class="text-xs font-semibold text-slate-500">/ 0</span>
+                </div>
+                <p class="mt-2 text-[10px] text-slate-500">Regroupées par titre + année</p>
+            </div>
+
+            <div class="col-span-2 sm:col-span-1 bg-slate-900/80 border border-slate-800 rounded-2xl p-4">
+                <div class="text-[11px] font-medium text-slate-400">Progression globale</div>
+                <div class="mt-1 flex items-baseline gap-1.5">
+                    <span id="statPercent" class="text-2xl font-extrabold text-cyan-400">0%</span>
+                </div>
+                <p class="mt-2 text-[10px] text-slate-500">Les plages (ex. 1 à 5) comptent pour 5 numéros</p>
+            </div>
+        </section>
+
+        <!-- Navigation des Ères -->
+        <section class="space-y-3">
+            <div id="erasTabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+        </section>
+
+        <!-- Contenu de l'Ère sélectionnée -->
+        <section id="eraContent" class="space-y-5"></section>
+    </main>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-semibold text-white shadow-2xl"></div>
+
+    <!-- Modal Mot de passe Admin -->
+    <div id="authModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="w-full max-w-sm bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4 shadow-2xl">
+            <h3 class="text-base font-bold text-white">Accès Mode Édition</h3>
+            <p class="text-xs text-slate-400">Entrez le mot de passe administrateur pour modifier l'archive.</p>
+            <input id="authPasswordInput" type="password" placeholder="Mot de passe..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-violet-400">
+            <p id="authError" class="text-xs text-red-400 hidden">Mot de passe incorrect.</p>
+            <div class="flex justify-end gap-2">
+                <button type="button" onclick="closeModal('authModal')" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer">Annuler</button>
+                <button type="button" onclick="submitAuth()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-violet-600 hover:bg-violet-500 text-white cursor-pointer">Valider</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Ère (avec mini-bannière) -->
+    <div id="eraModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <form id="eraForm" class="w-full max-w-lg bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between">
+                <h3 id="eraModalTitle" class="text-base font-bold text-white">Nouvelle ère</h3>
+                <button type="button" onclick="closeModal('eraModal')" class="text-slate-400 hover:text-white text-sm cursor-pointer">✕</button>
+            </div>
+            <input type="hidden" id="eId">
+            <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Nom de l'ère *</label>
+                <input id="eName" required type="text" placeholder="Ex: Marvel Era (1982-1994)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-violet-400">
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Description courte</label>
+                <textarea id="eDesc" rows="2" placeholder="Période, éditeur, notes de lecture..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-violet-400"></textarea>
+            </div>
+            <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3.5 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                    <label class="block text-xs font-semibold text-violet-300">Mini-bannière de l'ère (URL ou ./images/...)</label>
+                    <button type="button" id="eBannerClear" class="text-xs text-red-400 hover:underline cursor-pointer hidden">Retirer</button>
+                </div>
+                <div class="w-full h-24 rounded-lg bg-slate-900 border border-slate-700 overflow-hidden flex items-center justify-center">
+                    <img id="eBannerPreview" src="" alt="Aperçu mini-bannière" class="w-full h-full object-cover hidden">
+                    <span id="eBannerPlaceholder" class="text-[11px] text-slate-500">Aucune mini-bannière</span>
+                </div>
+                <input type="text" id="eBannerUrl" placeholder="./images/eras/marvel-banner.jpg" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-violet-400">
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Couleur</label>
+                    <input id="eColor" type="color" value="#7c3aed" class="w-full h-9 rounded-lg bg-slate-950 border border-slate-700 cursor-pointer">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Ordre</label>
+                    <input id="eOrder" type="number" min="1" value="1" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-violet-400">
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button" onclick="closeModal('eraModal')" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer">Annuler</button>
+                <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-violet-600 hover:bg-violet-500 text-white cursor-pointer">Enregistrer</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Modal Phase -->
+    <div id="phaseModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <form id="phaseForm" class="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between">
+                <h3 id="phaseModalTitle" class="text-base font-bold text-white">Nouvelle phase</h3>
+                <button type="button" onclick="closeModal('phaseModal')" class="text-slate-400 hover:text-white text-sm cursor-pointer">✕</button>
+            </div>
+            <input type="hidden" id="pId">
+            <input type="hidden" id="pEraId">
+            <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Nom de la phase *</label>
+                <input id="pName" required type="text" placeholder="Ex: Phase 1 — Origins" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-violet-400">
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Description</label>
+                <textarea id="pDesc" rows="2" placeholder="Repère chronologique..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-violet-400"></textarea>
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Ordre</label>
+                <input id="pOrder" type="number" min="1" value="1" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-violet-400">
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button" onclick="closeModal('phaseModal')" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer">Annuler</button>
+                <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-violet-600 hover:bg-violet-500 text-white cursor-pointer">Enregistrer</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Modal Série (Titre, Année, Numéro) -->
+    <div id="seriesModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <form id="seriesForm" class="w-full max-w-lg bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between">
+                <h3 id="seriesModalTitle" class="text-base font-bold text-white">Nouvelle série</h3>
+                <button type="button" onclick="closeModal('seriesModal')" class="text-slate-400 hover:text-white text-sm cursor-pointer">✕</button>
+            </div>
+            <input type="hidden" id="sId">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Ère *</label>
+                    <select id="sEraId" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-400"></select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Phase</label>
+                    <select id="sPhaseId" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-400"></select>
+                </div>
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Titre *</label>
+                <input id="sTitle" required type="text" placeholder="Ex: G.I. Joe: A Real American Hero" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-400">
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Année</label>
+                    <input id="sYear" type="text" placeholder="Ex: 1982" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-400">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Numéro</label>
+                    <input id="sNumber" type="text" placeholder="Ex: #1-5 ou Vol. 1" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-400">
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button" onclick="closeModal('seriesModal')" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer">Annuler</button>
+                <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-cyan-600 hover:bg-cyan-500 text-white cursor-pointer">Enregistrer</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Modal Numéro / Plage (avec synopsis et cover) -->
+    <div id="issueModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <form id="issueForm" class="w-full max-w-lg bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between">
+                <h3 id="issueModalTitle" class="text-base font-bold text-white">Ajouter un numéro / plage</h3>
+                <button type="button" onclick="closeModal('issueModal')" class="text-slate-400 hover:text-white text-sm cursor-pointer">✕</button>
+            </div>
+            <input type="hidden" id="iSeriesId">
+            <input type="hidden" id="iId">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div class="sm:col-span-2">
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Label / Numéro *</label>
+                    <input id="iLabel" required type="text" placeholder="Ex: Joe 1 à 5 ou #1" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-400">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Nb num. (auto)</label>
+                    <input id="iCount" type="number" min="1" placeholder="Auto" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-400">
+                </div>
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Titre de l'épisode / arc</label>
+                <input id="iTitle" type="text" placeholder="Ex: Operation: Lady Doomsday" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-400">
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Synopsis</label>
+                <textarea id="iSynopsis" rows="3" placeholder="Résumé court de l'épisode..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-400"></textarea>
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Cover (URL ou ./images/...)</label>
+                <input id="iCover" type="text" placeholder="./images/marvel/gijoe-1982-001.jpg" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-400">
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button" onclick="closeModal('issueModal')" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer">Annuler</button>
+                <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-cyan-600 hover:bg-cyan-500 text-white cursor-pointer">Enregistrer</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Modal Apparence -->
+    <div id="appearanceModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <form id="appearanceForm" class="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-bold text-white">Apparence / Bannière</h3>
+                <button type="button" onclick="closeModal('appearanceModal')" class="text-slate-400 hover:text-white text-sm cursor-pointer">✕</button>
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Titre du site</label>
+                <input id="aTitle" type="text" placeholder="HasbroVerse Reading Order" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-violet-400">
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Bannière globale (URL ou ./images/...)</label>
+                <input id="aBanner" type="text" placeholder="./images/design/banniere.webp" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-violet-400">
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Image de fond (URL ou ./images/...)</label>
+                <input id="aBgImage" type="text" placeholder="./images/design/fond.webp" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-violet-400">
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button" onclick="closeModal('appearanceModal')" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer">Annuler</button>
+                <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-violet-600 hover:bg-violet-500 text-white cursor-pointer">Appliquer</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Lightbox Cover + Synopsis -->
+    <div id="lightboxModal" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-md flex items-center justify-center p-4" onclick="closeModal('lightboxModal')">
+        <div class="max-w-2xl w-full bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-2xl grid grid-cols-1 sm:grid-cols-2" onclick="event.stopPropagation()">
+            <div class="bg-slate-950 flex items-center justify-center min-h-[260px]">
+                <img id="lbImg" src="" alt="Cover" class="w-full h-full max-h-[70vh] object-contain">
+            </div>
+            <div class="p-5 flex flex-col justify-between gap-4">
+                <div class="space-y-2">
+                    <div class="flex items-start justify-between gap-2">
+                        <h3 id="lbTitle" class="text-base font-bold text-white"></h3>
+                        <button type="button" onclick="closeModal('lightboxModal')" class="text-slate-400 hover:text-white cursor-pointer">✕</button>
+                    </div>
+                    <p id="lbSubtitle" class="text-xs font-semibold text-cyan-400"></p>
+                    <p id="lbSynopsis" class="text-xs text-slate-300 leading-relaxed whitespace-pre-line pt-2"></p>
+                </div>
+                <button type="button" onclick="closeModal('lightboxModal')" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white cursor-pointer">Fermer</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const ADMIN_PASSWORD = 'TF!Gij#2026*Arc';
+        const DATA_KEY = 'custom_comics_archive_v4_data';
+        const PROGRESS_KEY = 'custom_comics_archive_v4_progress';
+
+        const DEFAULT_DATA = {
+            settings: {
+                title: 'HasbroVerse Reading Order',
+                bannerUrl: '',
+                bgImageUrl: ''
+            },
+            eras: [],
+            phases: [],
+            series: []
+        };
+
+        let catalog = loadCatalog();
+        let progress = loadProgress();
+        let isEditMode = false;
+        let activeEraId = catalog.eras[0]?.id || '';
+        let activePhaseFilter = 'ALL';
+        let searchQuery = '';
+
+        function uid(prefix = 'id') {
+            return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+        }
+
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            el.textContent = msg;
+            el.classList.remove('hidden');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+        }
+
+        function normalizeCatalog(raw) {
+            const parsed = raw && typeof raw === 'object' ? raw : DEFAULT_DATA;
+            const settings = {
+                title: String(parsed.settings?.title || 'HasbroVerse Reading Order'),
+                bannerUrl: String(parsed.settings?.bannerUrl || ''),
+                bgImageUrl: String(parsed.settings?.bgImageUrl || '')
+            };
+            const eras = Array.isArray(parsed.eras) ? parsed.eras.map((e, i) => ({
+                id: String(e.id || uid('era')),
+                name: String(e.name || 'Ère sans nom'),
+                description: String(e.description || ''),
+                banner: String(e.banner || ''),
+                color: String(e.color || '#7c3aed'),
+                order: Number.isFinite(Number(e.order)) ? Number(e.order) : i + 1
+            })) : [];
+            const phases = Array.isArray(parsed.phases) ? parsed.phases.map((p, i) => ({
+                id: String(p.id || uid('phase')),
+                eraId: String(p.eraId || ''),
+                name: String(p.name || 'Phase'),
+                description: String(p.description || ''),
+                order: Number.isFinite(Number(p.order)) ? Number(p.order) : i + 1
+            })) : [];
+            const series = Array.isArray(parsed.series) ? parsed.series.map(s => ({
+                id: String(s.id || uid('ser')),
+                eraId: String(s.eraId || ''),
+                phaseId: String(s.phaseId || ''),
+                title: String(s.title || 'Série sans titre'),
+                year: String(s.year || ''),
+                number: String(s.number || ''),
+                issues: Array.isArray(s.issues) ? s.issues.map(it => ({
+                    id: String(it.id || uid('iss')),
+                    label: String(it.label || ''),
+                    title: String(it.title || ''),
+                    synopsis: String(it.synopsis || ''),
+                    cover: String(it.cover || ''),
+                    count: it.count ? Math.max(1, parseInt(it.count, 10) || 1) : 0
+                })) : []
+            })) : [];
+            return { settings, eras, phases, series };
+        }
+
+        function loadCatalog() {
+            try {
+                const raw = localStorage.getItem(DATA_KEY);
+                return normalizeCatalog(raw ? JSON.parse(raw) : DEFAULT_DATA);
+            } catch {
+                return normalizeCatalog(DEFAULT_DATA);
+            }
+        }
+
+        function saveCatalog() {
+            try {
+                localStorage.setItem(DATA_KEY, JSON.stringify(catalog));
+            } catch {
+                showToast('Erreur de sauvegarde locale (quota dépassé ?)');
+            }
+        }
+
+        function loadProgress() {
+            try {
+                const raw = localStorage.getItem(PROGRESS_KEY);
+                const parsed = raw ? JSON.parse(raw) : {};
+                return parsed && typeof parsed === 'object' ? parsed : {};
+            } catch {
+                return {};
+            }
+        }
+
+        function saveProgress() {
+            try {
+                localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress));
+            } catch {}
+        }
+
+        function getIssueCount(issue) {
+            if (issue.count && Number(issue.count) > 0) return Number(issue.count);
+            const text = `${issue.label || ''} ${issue.title || ''}`;
+            const m = text.match(/(\d+)\s*(?:à|a|-|–|—|to)\s*#?(\d+)/i);
+            if (m) {
+                const a = parseInt(m[1], 10);
+                const b = parseInt(m[2], 10);
+                if (b >= a && (b - a) < 500) return (b - a) + 1;
+            }
+            return 1;
+        }
+
+        function normalizeSeriesKey(title, year) {
+            const normTitle = String(title || '')
+                .toLowerCase()
+                .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+                .replace(/[^a-z0-9]/g, '');
+            const normYear = String(year || '').trim().replace(/[^0-9]/g, '');
+            return `${normTitle}__${normYear}`;
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function applyAppearance() {
+            document.title = catalog.settings.title || 'HasbroVerse Reading Order';
+            document.getElementById('appTitle').textContent = catalog.settings.title || 'HasbroVerse Reading Order';
+
+            const bannerWrap = document.getElementById('globalBannerWrap');
+            const bannerImg = document.getElementById('globalBannerImg');
+            if (catalog.settings.bannerUrl) {
+                bannerImg.src = catalog.settings.bannerUrl;
+                bannerWrap.classList.remove('hidden');
+            } else {
+                bannerWrap.classList.add('hidden');
+            }
+
+            const bgLayer = document.getElementById('appBgLayer');
+            if (catalog.settings.bgImageUrl) {
+                bgLayer.style.backgroundImage = `url("${catalog.settings.bgImageUrl}")`;
+                bgLayer.classList.remove('hidden');
+            } else {
+                bgLayer.style.backgroundImage = '';
+                bgLayer.classList.add('hidden');
+            }
+        }
+
+        function updateGlobalStats() {
+            let totalIssues = 0;
+            let readIssues = 0;
+            const seriesGroups = new Map();
+
+            catalog.series.forEach(s => {
+                const key = normalizeSeriesKey(s.title, s.year);
+                if (!seriesGroups.has(key)) seriesGroups.set(key, { total: 0, read: 0 });
+                const grp = seriesGroups.get(key);
+                (s.issues || []).forEach(it => {
+                    const cnt = getIssueCount(it);
+                    totalIssues += cnt;
+                    grp.total += cnt;
+                    if (progress[it.id]) {
+                        readIssues += cnt;
+                        grp.read += cnt;
+                    }
+                });
+            });
+
+            let uniqueSeriesCount = 0;
+            let completedSeriesCount = 0;
+            seriesGroups.forEach(grp => {
+                if (grp.total > 0) {
+                    uniqueSeriesCount++;
+                    if (grp.read >= grp.total) completedSeriesCount++;
+                }
+            });
+
+            const pct = totalIssues > 0 ? Math.round((readIssues / totalIssues) * 100) : 0;
+            document.getElementById('statIssuesRead').textContent = readIssues;
+            document.getElementById('statIssuesTotal').textContent = `/ ${totalIssues}`;
+            document.getElementById('statIssuesBar').style.width = `${pct}%`;
+            document.getElementById('statSeriesDone').textContent = completedSeriesCount;
+            document.getElementById('statSeriesTotal').textContent = `/ ${uniqueSeriesCount}`;
+            document.getElementById('statPercent').textContent = `${pct}%`;
+        }
+
+        function renderErasTabs() {
+            const wrap = document.getElementById('erasTabs');
+            const sorted = [...catalog.eras].sort((a, b) => (a.order || 0) - (b.order || 0));
+            if (!sorted.length) {
+                wrap.innerHTML = `<div class="text-xs text-slate-500 py-2">Aucune ère créée. Activez le <strong class="text-slate-300">Mode Édition</strong> pour commencer.</div>`;
+                return;
+            }
+            if (!sorted.some(e => e.id === activeEraId)) activeEraId = sorted[0].id;
+
+            wrap.innerHTML = sorted.map(e => {
+                const active = e.id === activeEraId;
+                return `<button type="button" onclick="selectEra('${e.id}')" class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer ${active ? 'text-white border-transparent shadow-lg' : 'bg-slate-900 border-slate-800 text-slate-300 hover:bg-slate-800'}" style="${active ? `background:${escapeHtml(e.color || '#7c3aed')}` : ''}">
+                    ${escapeHtml(e.name)}
+                </button>`;
+            }).join('');
+        }
+
+        function renderEraContent() {
+            const container = document.getElementById('eraContent');
+            const era = catalog.eras.find(e => e.id === activeEraId);
+            if (!era) {
+                container.innerHTML = `
+                    <div class="bg-slate-900/60 border border-dashed border-slate-800 rounded-2xl p-10 text-center space-y-3">
+                        <p class="text-sm font-semibold text-slate-300">Votre HasbroVerse Reading Order est prêt</p>
+                        <p class="text-xs text-slate-500">Cliquez sur <strong>Mode Édition</strong> puis <strong>+ Nouvelle ère</strong> pour ajouter votre première ère.</p>
+                    </div>`;
+                return;
+            }
+
+            const phases = catalog.phases.filter(p => p.eraId === era.id).sort((a, b) => (a.order || 0) - (b.order || 0));
+            const allSeries = catalog.series.filter(s => s.eraId === era.id);
+
+            const bannerHtml = era.banner ? `
+                <div class="relative rounded-2xl overflow-hidden border border-slate-800 h-32 sm:h-40 shadow-xl">
+                    <img src="${escapeHtml(era.banner)}" alt="${escapeHtml(era.name)}" class="w-full h-full object-cover">
+                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/55 to-transparent"></div>
+                    <div class="absolute inset-x-0 bottom-0 p-4 flex flex-wrap items-end justify-between gap-3">
+                        <div>
+                            <h2 class="text-lg sm:text-xl font-extrabold text-white drop-shadow">${escapeHtml(era.name)}</h2>
+                            ${era.description ? `<p class="text-xs text-slate-200/90 mt-0.5 line-clamp-2">${escapeHtml(era.description)}</p>` : ''}
+                        </div>
+                        ${isEditMode ? `
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" onclick="openPhaseModal('', '${era.id}')" class="px-2.5 py-1 rounded-lg bg-violet-600 hover:bg-violet-500 text-white text-[11px] font-semibold cursor-pointer">+ Phase</button>
+                            <button type="button" onclick="openEraModal('${era.id}')" class="px-2.5 py-1 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-white text-[11px] font-semibold cursor-pointer">Éditer</button>
+                            <button type="button" onclick="deleteEra('${era.id}')" class="px-2.5 py-1 rounded-lg bg-red-600/80 hover:bg-red-500 text-white text-[11px] font-semibold cursor-pointer">Suppr.</button>
+                        </div>` : ''}
+                    </div>
+                </div>
+            ` : `
+                <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-900/70 border border-slate-800 rounded-2xl p-4">
+                    <div>
+                        <h2 class="text-lg font-extrabold text-white" style="color:${escapeHtml(era.color || '#ffffff')}">${escapeHtml(era.name)}</h2>
+                        ${era.description ? `<p class="text-xs text-slate-400 mt-0.5">${escapeHtml(era.description)}</p>` : ''}
+                    </div>
+                    ${isEditMode ? `
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" onclick="openPhaseModal('', '${era.id}')" class="px-2.5 py-1.5 rounded-lg bg-violet-600 hover:bg-violet-500 text-white text-xs font-semibold cursor-pointer">+ Phase</button>
+                        <button type="button" onclick="openEraModal('${era.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold cursor-pointer">Éditer</button>
+                        <button type="button" onclick="deleteEra('${era.id}')" class="px-2.5 py-1.5 rounded-lg bg-red-600/80 hover:bg-red-500 text-white text-xs font-semibold cursor-pointer">Suppr.</button>
+                    </div>` : ''}
+                </div>
+            `;
+
+            const chipsHtml = (phases.length > 0 || allSeries.some(s => !s.phaseId)) ? `
+                <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+                    <button type="button" onclick="setPhaseFilter('ALL')" class="px-3 py-1.5 rounded-full text-xs font-semibold border transition cursor-pointer ${activePhaseFilter === 'ALL' ? 'bg-white text-slate-950 border-white' : 'bg-slate-900 border-slate-800 text-slate-300 hover:bg-slate-800'}">Toutes les phases</button>
+                    ${phases.map(p => `
+                        <button type="button" onclick="setPhaseFilter('${p.id}')" class="px-3 py-1.5 rounded-full text-xs font-semibold border transition cursor-pointer ${activePhaseFilter === p.id ? 'bg-violet-600 text-white border-violet-500' : 'bg-slate-900 border-slate-800 text-slate-300 hover:bg-slate-800'}">${escapeHtml(p.name)}</button>
+                    `).join('')}
+                    ${allSeries.some(s => !s.phaseId) ? `<button type="button" onclick="setPhaseFilter('NONE')" class="px-3 py-1.5 rounded-full text-xs font-semibold border transition cursor-pointer ${activePhaseFilter === 'NONE' ? 'bg-slate-700 text-white border-slate-500' : 'bg-slate-900 border-slate-800 text-slate-400 hover:bg-slate-800'}">Sans phase</button>` : ''}
+                </div>
+            ` : '';
+
+            const q = searchQuery.trim().toLowerCase();
+            const filteredSeries = allSeries.filter(s => {
+                if (activePhaseFilter === 'NONE' && s.phaseId) return false;
+                if (activePhaseFilter !== 'ALL' && activePhaseFilter !== 'NONE' && s.phaseId !== activePhaseFilter) return false;
+                if (!q) return true;
+                const inSeries = `${s.title} ${s.year} ${s.number}`.toLowerCase().includes(q);
+                const inIssues = (s.issues || []).some(it => `${it.label} ${it.title} ${it.synopsis}`.toLowerCase().includes(q));
+                return inSeries || inIssues;
+            });
+
+            const groups = [];
+            phases.forEach(p => {
+                const list = filteredSeries.filter(s => s.phaseId === p.id);
+                if (list.length || (activePhaseFilter === 'ALL' && isEditMode) || activePhaseFilter === p.id) {
+                    groups.push({ phase: p, series: list });
+                }
+            });
+            const orphans = filteredSeries.filter(s => !s.phaseId);
+            if (orphans.length) groups.push({ phase: null, series: orphans });
+
+            const bodyHtml = groups.length ? groups.map(g => `
+                <div class="space-y-3">
+                    ${g.phase ? `
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-l-2 border-violet-500 pl-3">
+                        <div>
+                            <h3 class="text-sm font-bold text-violet-300">${escapeHtml(g.phase.name)}</h3>
+                            ${g.phase.description ? `<p class="text-[11px] text-slate-400">${escapeHtml(g.phase.description)}</p>` : ''}
+                        </div>
+                        ${isEditMode ? `
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" onclick="openPhaseModal('${g.phase.id}', '${era.id}')" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-200 cursor-pointer">Éditer</button>
+                            <button type="button" onclick="deletePhase('${g.phase.id}')" class="px-2 py-1 rounded-lg bg-red-600/70 hover:bg-red-500 text-[11px] text-white cursor-pointer">Suppr.</button>
+                        </div>` : ''}
+                    </div>` : (phases.length ? `<div class="border-l-2 border-slate-700 pl-3 text-xs font-bold text-slate-400">Sans phase</div>` : '')}
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                        ${g.series.map(s => renderSeriesCard(s)).join('')}
+                    </div>
+                </div>
+            `).join('') : `
+                <div class="bg-slate-900/50 border border-dashed border-slate-800 rounded-2xl p-8 text-center text-xs text-slate-500">
+                    Aucune série affichée pour cette sélection.
+                </div>`;
+
+            container.innerHTML = bannerHtml + chipsHtml + bodyHtml;
+        }
+
+        function renderSeriesCard(s) {
+            const issues = s.issues || [];
+            let total = 0, read = 0;
+            issues.forEach(it => {
+                const c = getIssueCount(it);
+                total += c;
+                if (progress[it.id]) read += c;
+            });
+            const pct = total > 0 ? Math.round((read / total) * 100) : 0;
+
+            return `
+            <article class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 space-y-3 flex flex-col">
+                <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <h4 class="text-sm font-bold text-white">${escapeHtml(s.title)}</h4>
+                            ${s.year ? `<span class="px-1.5 py-0.5 rounded bg-slate-800 text-[10px] font-semibold text-cyan-300">${escapeHtml(s.year)}</span>` : ''}
+                            ${s.number ? `<span class="px-1.5 py-0.5 rounded bg-slate-800 text-[10px] font-semibold text-violet-300">${escapeHtml(s.number)}</span>` : ''}
+                        </div>
+                        <div class="mt-1 flex items-center gap-2 text-[11px] text-slate-400">
+                            <span>${read} / ${total} num.</span>
+                            <span>•</span>
+                            <span class="${pct === 100 && total > 0 ? 'text-emerald-400 font-semibold' : ''}">${pct}%</span>
+                        </div>
+                    </div>
+                    ${isEditMode ? `
+                    <div class="flex items-center gap-1 shrink-0">
+                        <button type="button" onclick="openIssueModal('${s.id}')" class="px-2 py-1 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-[11px] font-semibold text-white cursor-pointer">+ Num.</button>
+                        <button type="button" onclick="openSeriesModal('${s.id}')" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-200 cursor-pointer">✎</button>
+                        <button type="button" onclick="deleteSeries('${s.id}')" class="px-2 py-1 rounded-lg bg-red-600/70 hover:bg-red-500 text-[11px] text-white cursor-pointer">✕</button>
+                    </div>` : ''}
+                </div>
+
+                <div class="h-1.5 w-full bg-slate-800 rounded-full overflow-hidden">
+                    <div class="h-full bg-gradient-to-r from-cyan-500 to-emerald-400 transition-all duration-300" style="width:${pct}%"></div>
+                </div>
+
+                <div class="space-y-2">
+                    ${issues.length ? issues.map(it => {
+                        const checked = !!progress[it.id];
+                        const cnt = getIssueCount(it);
+                        return `
+                        <div class="flex items-start gap-2.5 p-2 rounded-xl bg-slate-950/70 border border-slate-800/80">
+                            <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleIssue('${it.id}')" class="mt-1 w-4 h-4 accent-cyan-500 rounded cursor-pointer shrink-0">
+                            ${it.cover ? `<img src="${escapeHtml(it.cover)}" alt="" onclick="openLightbox('${s.id}','${it.id}')" class="w-10 h-14 object-cover rounded-lg border border-slate-700 cursor-pointer hover:opacity-85 shrink-0">` : ''}
+                            <div class="min-w-0 flex-1">
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    <span class="text-xs font-semibold ${checked ? 'line-through text-slate-500' : 'text-slate-100'}">${escapeHtml(it.label)}</span>
+                                    ${cnt > 1 ? `<span class="px-1.5 py-0.5 rounded bg-violet-500/20 text-violet-300 text-[10px] font-semibold">${cnt} num.</span>` : ''}
+                                    ${it.title ? `<span class="text-xs text-slate-400">— ${escapeHtml(it.title)}</span>` : ''}
+                                </div>
+                                ${it.synopsis ? `<p class="text-[11px] text-slate-400 mt-1 line-clamp-2 cursor-pointer hover:text-slate-200" onclick="openLightbox('${s.id}','${it.id}')">${escapeHtml(it.synopsis)}</p>` : ''}
+                            </div>
+                            ${isEditMode ? `
+                            <div class="flex items-center gap-1 shrink-0">
+                                <button type="button" onclick="openIssueModal('${s.id}','${it.id}')" class="text-slate-400 hover:text-white text-xs px-1 cursor-pointer">✎</button>
+                                <button type="button" onclick="deleteIssue('${s.id}','${it.id}')" class="text-red-400 hover:text-red-300 text-xs px-1 cursor-pointer">✕</button>
+                            </div>` : ''}
+                        </div>`;
+                    }).join('') : `<p class="text-[11px] text-slate-500 italic">Aucun numéro ajouté.</p>`}
+                </div>
+            </article>`;
+        }
+
+        function renderAll() {
+            applyAppearance();
+            updateGlobalStats();
+            renderErasTabs();
+            renderEraContent();
+        }
+
+        function openModal(id) { document.getElementById(id)?.classList.remove('hidden'); }
+        function closeModal(id) { document.getElementById(id)?.classList.add('hidden'); }
+
+        function selectEra(id) {
+            activeEraId = id;
+            activePhaseFilter = 'ALL';
+            renderErasTabs();
+            renderEraContent();
+        }
+
+        function setPhaseFilter(id) {
+            activePhaseFilter = id;
+            renderEraContent();
+        }
+
+        function toggleIssue(id) {
+            progress[id] = !progress[id];
+            if (!progress[id]) delete progress[id];
+            saveProgress();
+            updateGlobalStats();
+            renderEraContent();
+        }
+
+        function submitAuth() {
+            const val = document.getElementById('authPasswordInput').value;
+            if (val === ADMIN_PASSWORD) {
+                isEditMode = true;
+                document.getElementById('authError').classList.add('hidden');
+                document.getElementById('authPasswordInput').value = '';
+                document.getElementById('adminToolbar').classList.remove('hidden');
+                document.getElementById('toggleEditBtn').textContent = 'Quitter Édition';
+                closeModal('authModal');
+                renderEraContent();
+                showToast('Mode Édition activé');
+            } else {
+                document.getElementById('authError').classList.remove('hidden');
+            }
+        }
+
+        function syncBannerPreview(url) {
+            const img = document.getElementById('eBannerPreview');
+            const ph = document.getElementById('eBannerPlaceholder');
+            const clr = document.getElementById('eBannerClear');
+            if (url) {
+                img.src = url;
+                img.classList.remove('hidden');
+                ph.classList.add('hidden');
+                clr.classList.remove('hidden');
+            } else {
+                img.src = '';
+                img.classList.add('hidden');
+                ph.classList.remove('hidden');
+                clr.classList.add('hidden');
+            }
+        }
+
+        function openEraModal(eraId = '') {
+            const era = eraId ? catalog.eras.find(e => e.id === eraId) : null;
+            document.getElementById('eId').value = era ? era.id : '';
+            document.getElementById('eraModalTitle').textContent = era ? 'Modifier l’ère' : 'Nouvelle ère';
+            document.getElementById('eName').value = era ? era.name : '';
+            document.getElementById('eDesc').value = era ? era.description : '';
+            document.getElementById('eBannerUrl').value = era ? era.banner : '';
+            document.getElementById('eColor').value = era ? era.color : '#7c3aed';
+            document.getElementById('eOrder').value = era ? era.order : (catalog.eras.length + 1);
+            syncBannerPreview(era ? era.banner : '');
+            openModal('eraModal');
+        }
+
+        function deleteEra(eraId) {
+            catalog.eras = catalog.eras.filter(e => e.id !== eraId);
+            catalog.phases = catalog.phases.filter(p => p.eraId !== eraId);
+            catalog.series = catalog.series.filter(s => s.eraId !== eraId);
+            if (activeEraId === eraId) activeEraId = catalog.eras[0]?.id || '';
+            saveCatalog();
+            renderAll();
+            showToast('Ère supprimée');
+        }
+
+        function openPhaseModal(phaseId = '', eraId = '') {
+            const existing = phaseId ? catalog.phases.find(p => p.id === phaseId) : null;
+            document.getElementById('pId').value = existing ? existing.id : '';
+            document.getElementById('pEraId').value = existing ? existing.eraId : (eraId || activeEraId);
+            document.getElementById('phaseModalTitle').textContent = existing ? 'Modifier la phase' : 'Nouvelle phase';
+            document.getElementById('pName').value = existing ? existing.name : '';
+            document.getElementById('pDesc').value = existing ? existing.description : '';
+            const countInEra = catalog.phases.filter(p => p.eraId === (existing ? existing.eraId : eraId)).length;
+            document.getElementById('pOrder').value = existing ? existing.order : (countInEra + 1);
+            openModal('phaseModal');
+        }
+
+        function deletePhase(phaseId) {
+            catalog.phases = catalog.phases.filter(p => p.id !== phaseId);
+            catalog.series.forEach(s => { if (s.phaseId === phaseId) s.phaseId = ''; });
+            if (activePhaseFilter === phaseId) activePhaseFilter = 'ALL';
+            saveCatalog();
+            renderEraContent();
+            showToast('Phase supprimée');
+        }
+
+        function populatePhaseOptions(eraId, selectedPhaseId = '') {
+            const sel = document.getElementById('sPhaseId');
+            const list = catalog.phases.filter(p => p.eraId === eraId).sort((a, b) => (a.order || 0) - (b.order || 0));
+            sel.innerHTML = `<option value="">Sans phase</option>` + list.map(p => `<option value="${p.id}" ${p.id === selectedPhaseId ? 'selected' : ''}>${escapeHtml(p.name)}</option>`).join('');
+        }
+
+        function openSeriesModal(seriesId = '') {
+            if (!catalog.eras.length) { showToast('Créez d’abord une ère'); return; }
+            const existing = seriesId ? catalog.series.find(s => s.id === seriesId) : null;
+            const eraSel = document.getElementById('sEraId');
+            eraSel.innerHTML = catalog.eras.map(e => `<option value="${e.id}">${escapeHtml(e.name)}</option>`).join('');
+            const targetEra = existing ? existing.eraId : (activeEraId || catalog.eras[0].id);
+            eraSel.value = targetEra;
+            populatePhaseOptions(targetEra, existing ? existing.phaseId : '');
+
+            document.getElementById('sId').value = existing ? existing.id : '';
+            document.getElementById('seriesModalTitle').textContent = existing ? 'Modifier la série' : 'Nouvelle série';
+            document.getElementById('sTitle').value = existing ? existing.title : '';
+            document.getElementById('sYear').value = existing ? existing.year : '';
+            document.getElementById('sNumber').value = existing ? existing.number : '';
+            openModal('seriesModal');
+        }
+
+        function deleteSeries(seriesId) {
+            catalog.series = catalog.series.filter(s => s.id !== seriesId);
+            saveCatalog();
+            renderAll();
+            showToast('Série supprimée');
+        }
+
+        function openIssueModal(seriesId, issueId = '') {
+            const s = catalog.series.find(x => x.id === seriesId);
+            if (!s) return;
+            const it = issueId ? (s.issues || []).find(x => x.id === issueId) : null;
+            document.getElementById('iSeriesId').value = seriesId;
+            document.getElementById('iId').value = it ? it.id : '';
+            document.getElementById('issueModalTitle').textContent = it ? 'Modifier le numéro' : 'Ajouter un numéro / plage';
+            document.getElementById('iLabel').value = it ? it.label : '';
+            document.getElementById('iCount').value = (it && it.count > 0) ? it.count : '';
+            document.getElementById('iTitle').value = it ? it.title : '';
+            document.getElementById('iSynopsis').value = it ? it.synopsis : '';
+            document.getElementById('iCover').value = it ? it.cover : '';
+            openModal('issueModal');
+        }
+
+        function deleteIssue(seriesId, issueId) {
+            const s = catalog.series.find(x => x.id === seriesId);
+            if (!s) return;
+            s.issues = (s.issues || []).filter(x => x.id !== issueId);
+            delete progress[issueId];
+            saveCatalog();
+            saveProgress();
+            renderAll();
+            showToast('Numéro supprimé');
+        }
+
+        function openAppearanceModal() {
+            document.getElementById('aTitle').value = catalog.settings.title || '';
+            document.getElementById('aBanner').value = catalog.settings.bannerUrl || '';
+            document.getElementById('aBgImage').value = catalog.settings.bgImageUrl || '';
+            openModal('appearanceModal');
+        }
+
+        function openLightbox(seriesId, issueId) {
+            const s = catalog.series.find(x => x.id === seriesId);
+            const it = s?.issues?.find(x => x.id === issueId);
+            if (!it) return;
+            const img = document.getElementById('lbImg');
+            img.src = it.cover || '';
+            img.style.display = it.cover ? 'block' : 'none';
+            document.getElementById('lbTitle').textContent = `${s.title} — ${it.label}`;
+            document.getElementById('lbSubtitle').textContent = it.title || '';
+            document.getElementById('lbSynopsis').textContent = it.synopsis || 'Aucun synopsis renseigné.';
+            openModal('lightboxModal');
+        }
+
+        function copyDefaultDataJS() {
+            const code = `const DEFAULT_DATA = ${JSON.stringify(catalog, null, 4)};`;
+            const ta = document.createElement('textarea');
+            ta.value = code;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showToast('DEFAULT_DATA (JS) copié !');
+        }
+
+        function exportJSON() {
+            const blob = new Blob([JSON.stringify(catalog, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'hasbroverse-reading-order.json';
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // Event bindings
+        document.getElementById('toggleEditBtn').addEventListener('click', () => {
+            if (isEditMode) {
+                isEditMode = false;
+                document.getElementById('adminToolbar').classList.add('hidden');
+                document.getElementById('toggleEditBtn').textContent = 'Mode Édition';
+                renderEraContent();
+            } else {
+                openModal('authModal');
+                setTimeout(() => document.getElementById('authPasswordInput').focus(), 50);
+            }
+        });
+
+        document.getElementById('authPasswordInput').addEventListener('keydown', e => {
+            if (e.key === 'Enter') submitAuth();
+        });
+
+        document.getElementById('searchInput').addEventListener('input', e => {
+            searchQuery = e.target.value;
+            renderEraContent();
+        });
+
+        document.getElementById('eBannerUrl').addEventListener('input', e => syncBannerPreview(e.target.value.trim()));
+        document.getElementById('eBannerClear').addEventListener('click', () => {
+            document.getElementById('eBannerUrl').value = '';
+            syncBannerPreview('');
+        });
+
+        document.getElementById('sEraId').addEventListener('change', e => populatePhaseOptions(e.target.value, ''));
+
+        document.getElementById('eraForm').addEventListener('submit', e => {
+            e.preventDefault();
+            const id = document.getElementById('eId').value;
+            const payload = {
+                id: id || uid('era'),
+                name: document.getElementById('eName').value.trim(),
+                description: document.getElementById('eDesc').value.trim(),
+                banner: document.getElementById('eBannerUrl').value.trim(),
+                color: document.getElementById('eColor').value || '#7c3aed',
+                order: parseInt(document.getElementById('eOrder').value, 10) || 1
+            };
+            if (id) {
+                const idx = catalog.eras.findIndex(x => x.id === id);
+                if (idx >= 0) catalog.eras[idx] = payload;
+            } else {
+                catalog.eras.push(payload);
+                activeEraId = payload.id;
+            }
+            saveCatalog();
+            closeModal('eraModal');
+            renderAll();
+            showToast('Ère enregistrée');
+        });
+
+        document.getElementById('phaseForm').addEventListener('submit', e => {
+            e.preventDefault();
+            const id = document.getElementById('pId').value;
+            const payload = {
+                id: id || uid('phase'),
+                eraId: document.getElementById('pEraId').value || activeEraId,
+                name: document.getElementById('pName').value.trim(),
+                description: document.getElementById('pDesc').value.trim(),
+                order: parseInt(document.getElementById('pOrder').value, 10) || 1
+            };
+            if (id) {
+                const idx = catalog.phases.findIndex(x => x.id === id);
+                if (idx >= 0) catalog.phases[idx] = payload;
+            } else {
+                catalog.phases.push(payload);
+            }
+            saveCatalog();
+            closeModal('phaseModal');
+            renderEraContent();
+            showToast('Phase enregistrée');
+        });
+
+        document.getElementById('seriesForm').addEventListener('submit', e => {
+            e.preventDefault();
+            const id = document.getElementById('sId').value;
+            const existing = id ? catalog.series.find(x => x.id === id) : null;
+            const payload = {
+                id: id || uid('ser'),
+                eraId: document.getElementById('sEraId').value,
+                phaseId: document.getElementById('sPhaseId').value,
+                title: document.getElementById('sTitle').value.trim(),
+                year: document.getElementById('sYear').value.trim(),
+                number: document.getElementById('sNumber').value.trim(),
+                issues: existing ? existing.issues : []
+            };
+            if (existing) {
+                const idx = catalog.series.findIndex(x => x.id === id);
+                catalog.series[idx] = payload;
+            } else {
+                catalog.series.push(payload);
+                activeEraId = payload.eraId;
+            }
+            saveCatalog();
+            closeModal('seriesModal');
+            renderAll();
+            showToast('Série enregistrée');
+        });
+
+        document.getElementById('issueForm').addEventListener('submit', e => {
+            e.preventDefault();
+            const seriesId = document.getElementById('iSeriesId').value;
+            const id = document.getElementById('iId').value;
+            const s = catalog.series.find(x => x.id === seriesId);
+            if (!s) return;
+            const rawCount = parseInt(document.getElementById('iCount').value, 10);
+            const payload = {
+                id: id || uid('iss'),
+                label: document.getElementById('iLabel').value.trim(),
+                title: document.getElementById('iTitle').value.trim(),
+                synopsis: document.getElementById('iSynopsis').value.trim(),
+                cover: document.getElementById('iCover').value.trim(),
+                count: Number.isFinite(rawCount) && rawCount > 0 ? rawCount : 0
+            };
+            if (id) {
+                const idx = s.issues.findIndex(x => x.id === id);
+                if (idx >= 0) s.issues[idx] = payload;
+            } else {
+                s.issues.push(payload);
+            }
+            saveCatalog();
+            closeModal('issueModal');
+            renderAll();
+            showToast('Numéro enregistré');
+        });
+
+        document.getElementById('appearanceForm').addEventListener('submit', e => {
+            e.preventDefault();
+            catalog.settings.title = document.getElementById('aTitle').value.trim() || 'HasbroVerse Reading Order';
+            catalog.settings.bannerUrl = document.getElementById('aBanner').value.trim();
+            catalog.settings.bgImageUrl = document.getElementById('aBgImage').value.trim();
+            saveCatalog();
+            closeModal('appearanceModal');
+            applyAppearance();
+            showToast('Apparence mise à jour');
+        });
+
+        document.getElementById('importJsonInput').addEventListener('change', e => {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    catalog = normalizeCatalog(JSON.parse(String(reader.result || '{}')));
+                    activeEraId = catalog.eras[0]?.id || '';
+                    saveCatalog();
+                    renderAll();
+                    showToast('Import JSON réussi');
+                } catch {
+                    showToast('Fichier JSON invalide');
+                }
+            };
+            reader.readAsText(file);
+            e.target.value = '';
+        });
+
+        window.onload = renderAll;
+    </script>
+</body>
+</html>
