@@ -269,6 +269,10 @@
                 <label class="block text-xs font-semibold text-slate-300 mb-1">Cover (URL ou ./images/...)</label>
                 <input id="iCover" type="text" placeholder="./images/marvel/gijoe-1982-001.jpg" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-400">
             </div>
+            <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Lien externe (URL)</label>
+                <input id="iLink" type="url" placeholder="https://..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-400">
+            </div>
             <div class="flex justify-end gap-2 pt-2">
                 <button type="button" onclick="closeModal('issueModal')" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer">Annuler</button>
                 <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-cyan-600 hover:bg-cyan-500 text-white cursor-pointer">Enregistrer</button>
@@ -317,7 +321,10 @@
                     <p id="lbSubtitle" class="text-xs font-semibold text-cyan-400"></p>
                     <p id="lbSynopsis" class="text-xs text-slate-300 leading-relaxed whitespace-pre-line pt-2"></p>
                 </div>
-                <button type="button" onclick="closeModal('lightboxModal')" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white cursor-pointer">Fermer</button>
+                <div class="flex flex-col gap-2">
+                    <a id="lbLink" href="#" target="_blank" rel="noopener noreferrer" class="hidden w-full py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-xs font-semibold text-white text-center transition">Ouvrir le lien externe ↗</a>
+                    <button type="button" onclick="closeModal('lightboxModal')" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white cursor-pointer">Fermer</button>
+                </div>
             </div>
         </div>
     </div>
@@ -392,6 +399,7 @@
                     title: String(it.title || ''),
                     synopsis: String(it.synopsis || ''),
                     cover: String(it.cover || ''),
+                    link: String(it.link || ''),
                     count: it.count ? Math.max(1, parseInt(it.count, 10) || 1) : 0
                 })) : []
             })) : [];
@@ -693,6 +701,7 @@
                                     <span class="text-xs font-semibold ${checked ? 'line-through text-slate-500' : 'text-slate-100'}">${escapeHtml(it.label)}</span>
                                     ${cnt > 1 ? `<span class="px-1.5 py-0.5 rounded bg-violet-500/20 text-violet-300 text-[10px] font-semibold">${cnt} num.</span>` : ''}
                                     ${it.title ? `<span class="text-xs text-slate-400">— ${escapeHtml(it.title)}</span>` : ''}
+                                    ${it.link ? `<a href="${escapeHtml(it.link)}" target="_blank" rel="noopener noreferrer" class="px-1.5 py-0.5 rounded bg-cyan-500/15 hover:bg-cyan-500/30 text-cyan-300 text-[10px] font-semibold transition">Lien ↗</a>` : ''}
                                 </div>
                                 ${it.synopsis ? `<p class="text-[11px] text-slate-400 mt-1 line-clamp-2 cursor-pointer hover:text-slate-200" onclick="openLightbox('${s.id}','${it.id}')">${escapeHtml(it.synopsis)}</p>` : ''}
                             </div>
@@ -856,6 +865,7 @@
             document.getElementById('iTitle').value = it ? it.title : '';
             document.getElementById('iSynopsis').value = it ? it.synopsis : '';
             document.getElementById('iCover').value = it ? it.cover : '';
+            document.getElementById('iLink').value = it ? (it.link || '') : '';
             openModal('issueModal');
         }
 
@@ -887,6 +897,14 @@
             document.getElementById('lbTitle').textContent = `${s.title} — ${it.label}`;
             document.getElementById('lbSubtitle').textContent = it.title || '';
             document.getElementById('lbSynopsis').textContent = it.synopsis || 'Aucun synopsis renseigné.';
+            const lbLink = document.getElementById('lbLink');
+            if (it.link) {
+                lbLink.href = it.link;
+                lbLink.classList.remove('hidden');
+            } else {
+                lbLink.href = '#';
+                lbLink.classList.add('hidden');
+            }
             openModal('lightboxModal');
         }
 
@@ -1026,6 +1044,7 @@
                 title: document.getElementById('iTitle').value.trim(),
                 synopsis: document.getElementById('iSynopsis').value.trim(),
                 cover: document.getElementById('iCover').value.trim(),
+                link: document.getElementById('iLink').value.trim(),
                 count: Number.isFinite(rawCount) && rawCount > 0 ? rawCount : 0
             };
             if (id) {
