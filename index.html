@@ -231,6 +231,10 @@
                     <input id="sNumber" type="text" placeholder="Ex: #1-5 ou Vol. 1" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-400">
                 </div>
             </div>
+            <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Lien externe de la série (URL)</label>
+                <input id="sLink" type="text" placeholder="https://..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-400">
+            </div>
             <div class="flex justify-end gap-2 pt-2">
                 <button type="button" onclick="closeModal('seriesModal')" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer">Annuler</button>
                 <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-cyan-600 hover:bg-cyan-500 text-white cursor-pointer">Enregistrer</button>
@@ -271,7 +275,7 @@
             </div>
             <div>
                 <label class="block text-xs font-semibold text-slate-300 mb-1">Lien externe (URL)</label>
-                <input id="iLink" type="url" placeholder="https://..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-400">
+                <input id="iLink" type="text" placeholder="https://..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-400">
             </div>
             <div class="flex justify-end gap-2 pt-2">
                 <button type="button" onclick="closeModal('issueModal')" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer">Annuler</button>
@@ -393,6 +397,7 @@
                 title: String(s.title || 'Série sans titre'),
                 year: String(s.year || ''),
                 number: String(s.number || ''),
+                link: String(s.link || ''),
                 issues: Array.isArray(s.issues) ? s.issues.map(it => ({
                     id: String(it.id || uid('iss')),
                     label: String(it.label || ''),
@@ -669,6 +674,7 @@
                             <h4 class="text-sm font-bold text-white">${escapeHtml(s.title)}</h4>
                             ${s.year ? `<span class="px-1.5 py-0.5 rounded bg-slate-800 text-[10px] font-semibold text-cyan-300">${escapeHtml(s.year)}</span>` : ''}
                             ${s.number ? `<span class="px-1.5 py-0.5 rounded bg-slate-800 text-[10px] font-semibold text-violet-300">${escapeHtml(s.number)}</span>` : ''}
+                            ${s.link ? `<a href="${escapeHtml(s.link)}" target="_blank" rel="noopener noreferrer" class="px-1.5 py-0.5 rounded bg-cyan-500/15 hover:bg-cyan-500/30 text-cyan-300 text-[10px] font-semibold transition">Lien ↗</a>` : ''}
                         </div>
                         <div class="mt-1 flex items-center gap-2 text-[11px] text-slate-400">
                             <span>${read} / ${total} num.</span>
@@ -843,6 +849,7 @@
             document.getElementById('sTitle').value = existing ? existing.title : '';
             document.getElementById('sYear').value = existing ? existing.year : '';
             document.getElementById('sNumber').value = existing ? existing.number : '';
+            document.getElementById('sLink').value = existing ? (existing.link || '') : '';
             openModal('seriesModal');
         }
 
@@ -1016,6 +1023,7 @@
                 title: document.getElementById('sTitle').value.trim(),
                 year: document.getElementById('sYear').value.trim(),
                 number: document.getElementById('sNumber').value.trim(),
+                link: document.getElementById('sLink').value.trim(),
                 issues: existing ? existing.issues : []
             };
             if (existing) {
